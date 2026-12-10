@@ -31,7 +31,8 @@ Un explorador de archivos de doble panel, inspirado en Directory Opus, que adem�
 - 🔍 **Al conectar una unidad** te pregunta qué hacer: solo explorar, **extraer los archivos con hash** o hacer una **copia exacta bit a bit** (imagen `.dd` o clon), con acta y bitácora.
 - 🗂 **Dos paneles con pestañas** y paneles que se mueven a donde quieras: Favoritos, Carpetas, Visor, Propiedades, Metadatos y Hash.
 - 🔐 Editor de permisos, metadatos internos (exiftool) y aviso cuando la extensión de un archivo no coincide con su contenido.
-- 🌐 **10 idiomas** y temas claro y oscuro.
+- 💽 **Panel Unidades**: tus memorias USB, discos y CD/DVD siempre a la vista; un clic y se abren.
+- 🎨 **10 idiomas y temas**: claro, oscuro, Windows 11, Dracula, Nord, alto contraste… y puedes **importar temas de Directory Opus** (.dlt) o crear los tuyos.
 
 Creado por **M.C. Héctor Fuentes Estolano**, Perito en Informática Forense · [hectorfe.com](https://hectorfe.com)
 
@@ -55,10 +56,10 @@ El programa usa el idioma del sistema. Para cambiarlo: **Ver → 🌐 Idioma / L
 **Ubuntu / Linux**
 
 ```bash
-sudo apt install ./hf-file-explorer_1.9_all.deb
+sudo apt install ./hf-file-explorer_1.10_all.deb
 ```
 
-**Windows 10 / 11** — descargue `hf-file-explorer_1.9_windows_setup.exe` y ábralo. Se instala solo para su usuario (no pide permisos de administrador). Vea [qué funciona en Windows](docs/13-windows.md).
+**Windows 10 / 11** — descargue `hf-file-explorer_1.10_windows_setup.exe` y ábralo. Se instala solo para su usuario (no pide permisos de administrador). Vea [qué funciona en Windows](docs/13-windows.md).
 
 Descargue el `.deb` o el instalador de Windows de la [**última versión**](https://github.com/hfuentese/hf-file-explorer/releases/latest). Si tenía instalado *Explorador Forense* o *Explorador Dual Forense*, este paquete lo reemplaza y conserva su configuración y favoritos; los comandos anteriores siguen funcionando.
 
@@ -87,7 +88,8 @@ Más detalles en [Instalación](docs/01-instalacion.md).
 | 11 | Copia forense, extracción forense, actas y bitácoras | [docs/11-adquisicion-forense-y-bitacoras.md](docs/11-adquisicion-forense-y-bitacoras.md) |
 | 12 | Idiomas y traducciones | [docs/12-idiomas.md](docs/12-idiomas.md) |
 | 13 | HF File Explorer en Windows | [docs/13-windows.md](docs/13-windows.md) |
-| — | Historial de cambios (1.0 → 1.8) | [CHANGELOG.md](CHANGELOG.md) |
+| 14 | Temas (y temas de Directory Opus) | [docs/14-temas.md](docs/14-temas.md) |
+| — | Historial de cambios (1.0 → 1.10) | [CHANGELOG.md](CHANGELOG.md) |
 | — | Wiki: estado actual, hoja de ruta y preguntas frecuentes | [Wiki](https://github.com/hfuentese/hf-file-explorer/wiki) |
 
 ## Capturas

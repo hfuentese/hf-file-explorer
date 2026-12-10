@@ -26,6 +26,7 @@ import datetime
 import subprocess
 import json
 import plataforma as plat
+import temas
 from plataforma import IS_WINDOWS, open_noatime, birth_time, open_terminal
 
 from i18n import _, N_
@@ -54,7 +55,8 @@ APP_AUTHOR_ROLE = _("Perito en Informática Forense")
 APP_WEB = "https://hectorfe.com"
 APP_EMAIL = "perito@hectorfe.com"
 APP_REPO = "https://github.com/hfuentese/hf-file-explorer"
-APP_VERSION = "1.9"
+OPUS_THEMES_URL = "https://resource.dopus.com/c/themes/24"
+APP_VERSION = "1.10"
 PERITO_DEFAULT = "M.C. Héctor Fuentes Estolano"
 CHUNK = 1024 * 1024
 ALGOS = ["md5", "sha1", "sha256"]
@@ -92,77 +94,29 @@ def system_prefers_dark():
     return "dark" in (gsettings_get("org.gnome.desktop.interface", "gtk-theme") or "").lower()
 
 
-def dark_palette():
-    """Paleta oscura con buen contraste entre fondo, botones y texto."""
-    c = QColor
-    p = QPalette()
-    roles = {
-        QPalette.Window: c(37, 38, 43), QPalette.WindowText: c(236, 236, 240),
-        QPalette.Base: c(26, 27, 31), QPalette.AlternateBase: c(34, 35, 40),
-        QPalette.ToolTipBase: c(55, 57, 66), QPalette.ToolTipText: c(240, 240, 244),
-        QPalette.Text: c(236, 236, 240), QPalette.Button: c(64, 67, 78),
-        QPalette.ButtonText: c(245, 245, 248), QPalette.BrightText: c(255, 99, 99),
-        QPalette.Link: c(125, 180, 255), QPalette.Highlight: c(79, 70, 229),
-        QPalette.HighlightedText: c(255, 255, 255), QPalette.Light: c(96, 100, 114),
-        QPalette.Midlight: c(80, 84, 96), QPalette.Mid: c(52, 54, 62), QPalette.Dark: c(22, 23, 27),
-        QPalette.Shadow: c(0, 0, 0), QPalette.PlaceholderText: c(150, 152, 162),
-    }
-    for role, col in roles.items():
-        p.setColor(role, col)
-    for role in (QPalette.Text, QPalette.ButtonText, QPalette.WindowText):
-        p.setColor(QPalette.Disabled, role, c(125, 127, 136))
-    p.setColor(QPalette.Disabled, QPalette.Button, c(48, 50, 57))
-    return p
+# Tema activo (lo cambia MainWindow.apply_theme). Sirve para pintar iconos y colores de la lista.
+CURRENT_THEME = temas.normalize(temas.BUILTIN[0])
+_ICON_NAMES = {}       # cacheKey del icono → nombre, para volver a pintarlo al cambiar de tema
 
 
-def button_qss(dark):
-    """Botones con borde, relieve y estados claramente distinguibles en cualquier tema."""
-    if dark:
-        bg, bg_h, bg_p, fg, border, accent, dis_bg, dis_fg = (
-            "#40434e", "#4b4f5c", "#33353e", "#f5f5f8", "#6b6f80", "#818cf8", "#30323a", "#7d7f88")
-    else:
-        bg, bg_h, bg_p, fg, border, accent, dis_bg, dis_fg = (
-            "#ffffff", "#eef2ff", "#e0e7ff", "#1f2937", "#9ca3af", "#4f46e5", "#f3f4f6", "#9ca3af")
-    ind = ""
-    if dark:
-        d = os.path.join(os.path.expanduser("~/.cache/hf-file-explorer"), "tema")
-        try:
-            os.makedirs(d, exist_ok=True)
-            imgs = {
-                "check.svg": "<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14'><path d='M3 7.5l2.6 2.6L11 4.6' "
-                             "fill='none' stroke='#ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>",
-                "radio.svg": "<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14'><circle cx='7' cy='7' r='3.2' fill='#ffffff'/></svg>",
-            }
-            for name, svg in imgs.items():
-                fn = os.path.join(d, name)
-                if not os.path.exists(fn):
-                    with open(fn, "w") as f:
-                        f.write(svg)
-            u = d.replace("\\", "/")          # Qt necesita / también en Windows
-            ind = f"""
-QCheckBox::indicator, QGroupBox::indicator, QTreeView::indicator, QListView::indicator, QTableView::indicator {{
-    width: 14px; height: 14px; border: 1px solid #9aa0b4; border-radius: 3px; background: #1a1b1f; }}
-QCheckBox::indicator:hover, QGroupBox::indicator:hover {{ border-color: {accent}; }}
-QCheckBox::indicator:checked, QGroupBox::indicator:checked, QTreeView::indicator:checked, QListView::indicator:checked,
-QTableView::indicator:checked {{ background: {accent}; border-color: {accent}; image: url({u}/check.svg); }}
-QCheckBox::indicator:disabled {{ border-color: #4a4d58; background: #2a2b31; }}
-QRadioButton::indicator {{ width: 14px; height: 14px; border: 1px solid #9aa0b4; border-radius: 8px; background: #1a1b1f; }}
-QRadioButton::indicator:checked {{ background: {accent}; border-color: {accent}; image: url({u}/radio.svg); }}
-QMenu::indicator:checked {{ image: url({u}/check.svg); }}
-"""
-        except OSError:
-            ind = ""
-    return ind + f"""
-QPushButton {{ background: {bg}; color: {fg}; border: 1px solid {border}; border-radius: 6px;
-               padding: 5px 14px; min-height: 18px; }}
-QPushButton:hover {{ background: {bg_h}; border-color: {accent}; }}
-QPushButton:pressed, QPushButton:checked {{ background: {bg_p}; border-color: {accent}; }}
-QPushButton:default {{ border: 2px solid {accent}; }}
-QPushButton:focus {{ border-color: {accent}; }}
-QPushButton:disabled {{ background: {dis_bg}; color: {dis_fg}; border-color: {dis_bg}; }}
-QToolButton:hover {{ background: {bg_h}; border: 1px solid {border}; border-radius: 4px; }}
-QToolButton:pressed, QToolButton:checked {{ background: {bg_p}; border: 1px solid {accent}; border-radius: 4px; }}
-"""
+def indicator_dir():
+    """Carpeta con las imágenes de las casillas marcadas (los temas oscuros las necesitan)."""
+    d = os.path.join(os.path.expanduser("~/.cache/hf-file-explorer"), "tema")
+    try:
+        os.makedirs(d, exist_ok=True)
+        imgs = {
+            "check.svg": "<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14'><path d='M3 7.5l2.6 2.6L11 4.6' "
+                         "fill='none' stroke='#ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+            "radio.svg": "<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14'><circle cx='7' cy='7' r='3.2' fill='#ffffff'/></svg>",
+        }
+        for name, svg in imgs.items():
+            fn = os.path.join(d, name)
+            if not os.path.exists(fn):
+                with open(fn, "w") as f:
+                    f.write(svg)
+        return d
+    except OSError:
+        return None
 
 
 def app_icon():
@@ -410,11 +364,29 @@ def stamp_now():
     return datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
 
 
-def std_icon(theme_name, std):
-    ic = QIcon.fromTheme(theme_name)
+def std_icon(theme_name, std=None):
+    """Icono de la interfaz pintado con el color del tema activo (se lee bien en claro y en oscuro)."""
+    c = CURRENT_THEME["colors"]
+    ic = temas.icon(theme_name, c["icon"], c["accent"])
     if ic.isNull():
-        ic = QApplication.style().standardIcon(std)
+        ic = QIcon.fromTheme(theme_name)
+        if ic.isNull() and std is not None:
+            ic = QApplication.style().standardIcon(std)
+        return ic
+    _ICON_NAMES[ic.cacheKey()] = theme_name
     return ic
+
+
+def retint_icons(root):
+    """Vuelve a pintar con el tema actual los iconos de acciones y botones bajo root."""
+    from PyQt5.QtWidgets import QAbstractButton
+    for obj in [root] + root.findChildren(QAction) + root.findChildren(QAbstractButton):
+        try:
+            name = _ICON_NAMES.get(obj.icon().cacheKey())
+        except (AttributeError, RuntimeError):
+            continue
+        if name:
+            obj.setIcon(std_icon(name))
 
 
 def is_under(path, root):
@@ -878,13 +850,15 @@ class FSModel(QFileSystemModel):
                 c = self._hidden_color(index)
                 if c is not None:
                     return c
+                if self.isDir(self.index(index.row(), 0, index.parent())):
+                    return QColor(CURRENT_THEME["colors"]["folder_text"])
             if role == Qt.ToolTipRole and index.column() == 0 and self.fileInfo(index).isSymLink():
                 return _("Enlace simbólico → ") + self.fileInfo(index).symLinkTarget()
         return super().data(index, role)
 
     def _hidden_color(self, index):
         if self.dim_hidden and self.fileName(self.index(index.row(), 0, index.parent())).startswith("."):
-            return QApplication.palette().color(QPalette.Disabled, QPalette.Text)
+            return QColor(CURRENT_THEME["colors"]["hidden_text"])
         return None
 
     def flags(self, index):
@@ -1381,7 +1355,10 @@ class FileTab(QWidget):
                 it0.setToolTip(_("Enlace simbólico → ") + os.readlink(p) if os.path.islink(p) else "")
             if FSModel.dim_hidden and any(part.startswith(".") for part in rel.split(os.sep)):
                 for it in row:
-                    it.setForeground(QApplication.palette().color(QPalette.Disabled, QPalette.Text))
+                    it.setForeground(QColor(CURRENT_THEME["colors"]["hidden_text"]))
+            elif stat.S_ISDIR(st.st_mode):
+                for it in row:
+                    it.setForeground(QColor(CURRENT_THEME["colors"]["folder_text"]))
             for it in row:
                 it.setEditable(False)
             self.flat_model.appendRow(row)
@@ -1623,8 +1600,7 @@ class FilePane(QFrame):
         self.main.update_active_style()
 
     def set_active_style(self, active):
-        pal = self.palette()
-        hl = pal.color(QPalette.Highlight).name()
+        hl = CURRENT_THEME["colors"]["accent"]
         prot = self.is_protected_view()
         col = "#c0392b" if prot else hl
         if active:
@@ -2638,6 +2614,7 @@ class FavoritesWidget(QWidget):
             bar.addStretch()
             lay.addLayout(bar)
         self.list = FavList(self)
+        self.list.setObjectName("lista_favoritos")
         self.list.itemClicked.connect(self._clicked)
         self.list.itemActivated.connect(lambda it: self.open(it, "activo"))
         self.list.customContextMenuRequested.connect(self._menu)
@@ -3614,6 +3591,434 @@ class PreferencesDialog(QDialog):
 # --------------------------------------------------------------------------------------
 
 
+class DrivesWidget(QWidget):
+    """Panel «Unidades»: discos, memorias USB, CD/DVD y tarjetas siempre a la vista.
+    Se actualiza solo al conectar, montar, desmontar o quitar una unidad."""
+
+    def __init__(self, main):
+        super().__init__()
+        self.main = main
+        self._sig = None
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(2, 2, 2, 2)
+        lay.setSpacing(2)
+        bar = QHBoxLayout()
+        bar.setSpacing(2)
+        self.info = QLabel()
+        self.info.setStyleSheet("font-size: 11px;")
+        bar.addWidget(self.info, 1)
+        b = QToolButton()
+        b.setIcon(std_icon("view-refresh"))
+        b.setToolTip(_("Actualizar la lista de unidades"))
+        b.setAutoRaise(True)
+        b.clicked.connect(lambda: self.refresh(force=True))
+        bar.addWidget(b)
+        lay.addLayout(bar)
+        self.list = QListWidget()
+        self.list.setObjectName("lista_unidades")
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.setTextElideMode(Qt.ElideRight)
+        self.list.setIconSize(QSize(22, 22))
+        self.list.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.list.customContextMenuRequested.connect(self._menu)
+        self.list.itemClicked.connect(self._clicked)
+        self.list.itemActivated.connect(self._clicked)
+        lay.addWidget(self.list, 1)
+        self.timer = QTimer(self)
+        self.timer.setInterval(3000)
+        self.timer.timeout.connect(self.refresh)
+        self.timer.start()
+        for sig in (main.usb.inserted, main.usb.mounted, main.usb.removed, main.usb.gone):
+            sig.connect(lambda *_: QTimer.singleShot(300, lambda: self.refresh(force=True)))
+        self.refresh(force=True)
+
+    # --- datos ---
+    def entries(self):
+        """Lista de unidades: dict(kind, label, detail, path, dev, tip, warn)."""
+        out = []
+        if IS_WINDOWS:
+            for v in QStorageInfo.mountedVolumes():
+                if not v.isValid() or not v.isReady():
+                    continue
+                root = QDir.toNativeSeparators(v.rootPath())
+                name = v.displayName() if v.displayName() != v.rootPath() else _("Disco local")
+                detail = _("Libre: {v} de {v2}").format(v=human_size(v.bytesAvailable()), v2=human_size(v.bytesTotal()))
+                if v.isReadOnly():
+                    detail += _(", SOLO LECTURA")
+                out.append({"kind": "disk", "label": f"{name} ({root.rstrip(chr(92))})", "detail": detail,
+                            "path": v.rootPath(), "dev": None, "tip": f"{root}\n{v.fileSystemType().data().decode(errors='replace')}",
+                            "warn": False})
+            return out
+        mon = self.main.usb
+        usb = mon.known if mon.timer.isActive() else (read_usb_devices() or {})
+        for d in sorted(usb.values(), key=lambda x: x["path"]):
+            mp = d["mountpoint"]
+            name = d.get("label") or d.get("model") or os.path.basename(d["path"])
+            bits = [d.get("kind", _("Unidad externa")), human_size(d["size"]), d["fstype"]]
+            if not mp:
+                bits.append(_("sin montar"))
+            else:
+                if mp in self.main.protected_roots:
+                    bits.append(_("protegida"))
+                if mount_is_ro(mp):
+                    bits.append(_("solo lectura"))
+            out.append({"kind": "usb", "label": name, "detail": " · ".join(bits), "path": mp, "dev": d,
+                        "tip": usb_label(d) + (f"\n{mp}" if mp else _("\nSin montar: clic para montarla en solo lectura")),
+                        "warn": bool(mp) and mp not in self.main.protected_roots and not mount_is_ro(mp)})
+        seen = {d["mountpoint"] for d in usb.values()}
+        for mp, dev, fs, ro in list_mounts():
+            if mp in seen:
+                continue
+            try:
+                cap = human_size(shutil.disk_usage(mp).total)
+            except OSError:
+                cap = "?"
+            out.append({"kind": "disk", "label": os.path.basename(mp) or mp,
+                        "detail": f"{cap} · {fs}" + (_(" · solo lectura") if ro else ""), "path": mp, "dev": None,
+                        "tip": f"{mp}\n{dev}", "warn": False})
+        out.append({"kind": "root", "label": _("Sistema  /"), "detail": _("Raíz del sistema"), "path": "/", "dev": None,
+                    "tip": "/", "warn": False})
+        return out
+
+    def refresh(self, force=False):
+        if not force and not self.isVisible():
+            return
+        ents = self.entries()
+        sig = repr([(e["label"], e["detail"], e["path"]) for e in ents]) + repr(CURRENT_THEME["id"])
+        if sig == self._sig and not force:
+            return
+        self._sig = sig
+        cur = self.list.currentRow()
+        self.list.clear()
+        n_ext = 0
+        for e in ents:
+            icon = {"usb": "drive-removable-media", "disk": "drive-harddisk", "root": "drive-harddisk"}[e["kind"]]
+            it = QListWidgetItem(std_icon(icon), f"{e['label']}\n{e['detail']}")
+            it.setData(Qt.UserRole, e)
+            it.setToolTip(e["tip"])
+            if e["kind"] == "usb":
+                n_ext += 1
+                f = it.font()
+                f.setBold(True)
+                it.setFont(f)
+                if not e["path"]:
+                    it.setForeground(QColor(CURRENT_THEME["colors"]["hidden_text"]))
+            self.list.addItem(it)
+        if 0 <= cur < self.list.count():
+            self.list.setCurrentRow(cur)
+        self.info.setText(_("Unidades externas: {n}").format(n=n_ext) if not IS_WINDOWS
+                          else _("Unidades: {n}").format(n=len(ents)))
+
+    # --- acciones ---
+    def _clicked(self, it):
+        e = it.data(Qt.UserRole) if it else None
+        if not e or QApplication.mouseButtons() == Qt.RightButton:
+            return
+        if e["path"]:
+            self.main.show_window()
+            self.main.active.tab().navigate(e["path"])
+            self.main.active.tab().view.setFocus()
+        elif e["dev"] and e["dev"]["fstype"] not in UNMOUNTABLE_FS:
+            if QMessageBox.question(self, APP_NAME, _("La unidad no está montada:\n{u}\n\n¿Montarla en solo lectura y abrirla?")
+                                    .format(u=usb_label(e["dev"]))) == QMessageBox.Yes:
+                self.main.usb_mount_ro(e["dev"])
+                QTimer.singleShot(1500, lambda: self.refresh(force=True))
+
+    def _menu(self, pos):
+        it = self.list.itemAt(pos)
+        e = it.data(Qt.UserRole) if it else None
+        m = QMenu(self)
+        if e and e["path"]:
+            p = e["path"]
+            m.addAction(_("Abrir en el panel activo")).triggered.connect(lambda: self._clicked(it))
+            m.addAction(_("Abrir en una pestaña nueva")).triggered.connect(lambda: self.main.active.add_tab(p))
+            m.addAction(_("Abrir en el otro panel")).triggered.connect(
+                lambda: (self.main.other_pane().tab().navigate(p), self.main.set_active(self.main.other_pane())))
+            m.addAction(_("Copiar ruta")).triggered.connect(lambda: QApplication.clipboard().setText(QDir.toNativeSeparators(p)))
+            m.addAction(_("♥ Agregar a favoritos")).triggered.connect(lambda: self.main.add_favorite(p))
+        if e and e["dev"]:
+            m.addSeparator()
+            self.main.fill_usb_menu(m, e["dev"])
+        if m.actions():
+            m.addSeparator()
+        m.addAction(_("Actualizar")).triggered.connect(lambda: self.refresh(force=True))
+        m.exec_(self.list.viewport().mapToGlobal(pos))
+
+
+class ThemeEditor(QDialog):
+    """Editor de un tema: nombre, claro/oscuro, colores y fuente de la lista de archivos."""
+
+    def __init__(self, parent, theme):
+        super().__init__(parent)
+        self.setWindowTitle(_("Editar tema"))
+        self.theme = json.loads(json.dumps(theme))
+        lay = QVBoxLayout(self)
+        form = QFormLayout()
+        self.name = QLineEdit(self.theme.get("name", ""))
+        form.addRow(_("Nombre:"), self.name)
+        self.author = QLineEdit(self.theme.get("author", ""))
+        form.addRow(_("Autor:"), self.author)
+        self.dark = QCheckBox(_("Tema oscuro (usa casillas y valores por omisión oscuros)"))
+        self.dark.setChecked(bool(self.theme.get("dark")))
+        form.addRow(self.dark)
+        fl = QHBoxLayout()
+        self.font_lbl = QLabel()
+        self.font_btn = QPushButton(_("Elegir fuente…"))
+        self.font_btn.clicked.connect(self._pick_font)
+        self.font_clear = QPushButton(_("Usar la del sistema"))
+        self.font_clear.clicked.connect(lambda: (self.theme.__setitem__("font", {}), self._show_font()))
+        fl.addWidget(self.font_lbl, 1)
+        fl.addWidget(self.font_btn)
+        fl.addWidget(self.font_clear)
+        form.addRow(_("Fuente de la lista:"), fl)
+        lay.addLayout(form)
+        self._show_font()
+        self.preview = QLabel()
+        self.preview.setAlignment(Qt.AlignCenter)
+        lay.addWidget(self.preview)
+        self.table = QTableWidget(len(temas.ROLES), 2)
+        self.table.setHorizontalHeaderLabels([_("Elemento"), _("Color")])
+        self.table.verticalHeader().hide()
+        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.setSelectionMode(QAbstractItemView.NoSelection)
+        for r, (k, label) in enumerate(temas.ROLES):
+            self.table.setItem(r, 0, QTableWidgetItem(_(label)))
+            b = QPushButton()
+            b.clicked.connect(lambda _, k=k: self._pick(k))
+            self.table.setCellWidget(r, 1, b)
+        self.table.setMinimumHeight(320)
+        lay.addWidget(self.table, 1)
+        bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        self.resize(560, 720)
+        self._update()
+
+    def _show_font(self):
+        f = self.theme.get("font") or {}
+        self.font_lbl.setText(f"{f['family']} {f['size']} pt" if f.get("family") else _("(la del sistema)"))
+
+    def _pick_font(self):
+        from PyQt5.QtWidgets import QFontDialog
+        from PyQt5.QtGui import QFont
+        f = self.theme.get("font") or {}
+        cur = QFont(f["family"], int(f["size"])) if f.get("family") else QApplication.font()
+        font, ok = QFontDialog.getFont(cur, self, _("Fuente de la lista de archivos"))
+        if ok:
+            self.theme["font"] = {"family": font.family(), "size": max(6, font.pointSize()), "bold": font.bold()}
+            self._show_font()
+
+    def _pick(self, key):
+        from PyQt5.QtWidgets import QColorDialog
+        c = QColorDialog.getColor(QColor(self.theme["colors"][key]), self, _("Elegir color"))
+        if c.isValid():
+            self.theme["colors"][key] = c.name()
+            self._update()
+
+    def _update(self):
+        cols = self.theme["colors"]
+        for r, (k, _l) in enumerate(temas.ROLES):
+            b = self.table.cellWidget(r, 1)
+            col = cols[k]
+            fg = "#000000" if temas.luminance(col) > 0.35 else "#ffffff"
+            b.setText(col)
+            b.setStyleSheet(f"QPushButton {{ background: {col}; color: {fg}; border: 1px solid #888; border-radius: 4px; }}")
+        self.preview.setPixmap(temas.preview_pixmap(self.result_theme(normalize=False), 300, 120))
+
+    def result_theme(self, normalize=True):
+        t = dict(self.theme)
+        t["name"] = self.name.text().strip() or _("Tema sin nombre")
+        t["author"] = self.author.text().strip()
+        t["dark"] = self.dark.isChecked()
+        return temas.normalize(t) if normalize else t
+
+
+class ThemeManager(QDialog):
+    """Administrador de temas: aplicar, crear, editar, importar (Directory Opus .dlt) y exportar."""
+
+    def __init__(self, main):
+        super().__init__(main)
+        self.main = main
+        self.setWindowTitle(_("Administrar temas"))
+        lay = QHBoxLayout(self)
+        self.list = QListWidget()
+        self.list.setIconSize(QSize(220, 96))
+        self.list.setSpacing(4)
+        self.list.setWordWrap(True)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.setMinimumWidth(470)
+        self.list.currentItemChanged.connect(self._sel)
+        self.list.itemDoubleClicked.connect(lambda *_: self.apply())
+        lay.addWidget(self.list, 1)
+        col = QVBoxLayout()
+        self.btns = {}
+        for key, text, icon, slot in (
+                ("apply", _("Aplicar"), "check", self.apply),
+                ("new", _("Duplicar y editar…"), "content-duplicate", self.duplicate),
+                ("edit", _("Editar…"), "pencil", self.edit),
+                ("delete", _("Eliminar"), "delete", self.delete),
+                (None, None, None, None),
+                ("import", _("Importar archivo…"), "download", self.import_file),
+                ("url", _("Importar desde enlace…"), "link", self.import_link),
+                ("export", _("Exportar…"), "upload", self.export),
+                (None, None, None, None),
+                ("web", _("Buscar temas en internet"), "web", self.browse)):
+            if key is None:
+                col.addSpacing(12)
+                continue
+            b = QPushButton(std_icon(icon), text)
+            b.clicked.connect(slot)
+            col.addWidget(b)
+            self.btns[key] = b
+        col.addStretch()
+        self.note = QLabel(_("Los temas de Directory Opus (.dlt) se convierten "
+                             "automáticamente: se toman sus colores y la fuente de la lista de archivos. "
+                             "Los iconos y botones de Opus no se importan."))
+        self.note.setWordWrap(True)
+        self.note.setMaximumWidth(240)
+        self.note.setStyleSheet("font-size: 11px;")
+        col.addWidget(self.note)
+        close = QPushButton(_("Cerrar"))
+        close.clicked.connect(self.accept)
+        col.addWidget(close)
+        lay.addLayout(col)
+        self.resize(780, 560)
+        self.reload(self.main.theme)
+
+    def reload(self, select=None):
+        self.list.clear()
+        items = [(temas.SYSTEM_ID, _("Sistema (claro u oscuro según el equipo)"), self.main.resolve_theme(temas.SYSTEM_ID), True)]
+        items += [(t["id"], (_(t["name"]) if t.get("builtin") else t["name"]), t, t.get("builtin")) for t in temas.all_themes()]
+        for tid, name, t, builtin in items:
+            extra = [(_("incluido") if builtin else _("mío"))]
+            if t.get("author") and not builtin:
+                extra.append(t["author"])
+            if tid == self.main.theme:
+                extra.append(_("EN USO"))
+            it = QListWidgetItem(QIcon(temas.preview_pixmap(t)), f"{name}\n" + " · ".join(extra))
+            it.setData(Qt.UserRole, (tid, t, builtin))
+            if t.get("notes"):
+                it.setToolTip(t["notes"] + (f"\n{t['source']}" if t.get("source") else ""))
+            self.list.addItem(it)
+            if tid == select:
+                self.list.setCurrentItem(it)
+        if not self.list.currentItem() and self.list.count():
+            self.list.setCurrentRow(0)
+
+    def _cur(self):
+        it = self.list.currentItem()
+        return it.data(Qt.UserRole) if it else (None, None, True)
+
+    def _sel(self, *_a):
+        tid, t, builtin = self._cur()
+        self.btns["edit"].setEnabled(bool(tid) and not builtin)
+        self.btns["delete"].setEnabled(bool(tid) and not builtin)
+        self.btns["export"].setEnabled(bool(tid))
+        self.btns["new"].setEnabled(bool(tid))
+
+    def apply(self):
+        tid, t, _b = self._cur()
+        if tid:
+            self.main.apply_theme(tid)
+            self.reload(tid)
+
+    def duplicate(self):
+        tid, t, _b = self._cur()
+        if not t:
+            return
+        t = dict(t)
+        t["name"] = _("Copia de {n}").format(n=_(t["name"]) if t.get("builtin") else t["name"])
+        t["builtin"] = False
+        dlg = ThemeEditor(self, t)
+        if dlg.exec_() == QDialog.Accepted:
+            new = temas.save_user_theme(dlg.result_theme())
+            self.main.apply_theme(new)
+            self.reload(new)
+
+    def edit(self):
+        tid, t, builtin = self._cur()
+        if not t or builtin:
+            return
+        dlg = ThemeEditor(self, t)
+        if dlg.exec_() == QDialog.Accepted:
+            temas.save_user_theme(dlg.result_theme(), tid)
+            if tid == self.main.theme:
+                self.main.apply_theme(tid)
+            self.reload(tid)
+
+    def delete(self):
+        tid, t, builtin = self._cur()
+        if not t or builtin:
+            return
+        if QMessageBox.question(self, APP_NAME, _("¿Eliminar el tema «{n}»?").format(n=t["name"])) != QMessageBox.Yes:
+            return
+        temas.delete_user_theme(tid)
+        if tid == self.main.theme:
+            self.main.apply_theme(temas.SYSTEM_ID)
+        self.reload(self.main.theme)
+
+    def _imported(self, t):
+        new = temas.save_user_theme(t)
+        self.reload(new)
+        if QMessageBox.question(self, APP_NAME, _("Tema «{n}» importado.\n{notes}\n\n¿Aplicarlo ahora?")
+                                .format(n=t["name"], notes=t.get("notes", ""))) == QMessageBox.Yes:
+            self.main.apply_theme(new)
+            self.reload(new)
+
+    def import_file(self):
+        fn, _f = QFileDialog.getOpenFileName(self, _("Importar tema"), os.path.expanduser("~"),
+                                             _("Temas (*.dlt *.hftema *.json);;Directory Opus (*.dlt);;HF File Explorer (*.hftema)"))
+        if not fn:
+            return
+        try:
+            self._imported(temas.import_file(fn))
+        except (temas.ThemeError, OSError) as e:
+            QMessageBox.warning(self, APP_NAME, str(e))
+
+    def import_link(self):
+        url, ok = QInputDialog.getText(self, _("Importar desde enlace"),
+                                       _("Pegue el enlace directo al archivo del tema (.dlt de Directory Opus o .hftema).\n"
+                                         "En resource.dopus.com: clic derecho sobre el archivo adjunto → Copiar enlace."))
+        if not ok or not url.strip():
+            return
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            t = temas.import_url(url)
+        except temas.ThemeError as e:
+            QApplication.restoreOverrideCursor()
+            QMessageBox.warning(self, APP_NAME, str(e))
+            return
+        QApplication.restoreOverrideCursor()
+        self._imported(t)
+
+    def export(self):
+        tid, t, _b = self._cur()
+        if not t:
+            return
+        name = _(t["name"]) if t.get("builtin") else t["name"]
+        fn, _f = QFileDialog.getSaveFileName(self, _("Exportar tema"),
+                                             os.path.join(os.path.expanduser("~"), temas.slug(name) + temas.EXT),
+                                             _("Tema de HF File Explorer (*.hftema)"))
+        if fn:
+            if not fn.endswith(temas.EXT):
+                fn += temas.EXT
+            try:
+                temas.export_theme(dict(t, name=name), fn)
+            except OSError as e:
+                QMessageBox.warning(self, APP_NAME, str(e))
+
+    def browse(self):
+        QDesktopServices.openUrl(QUrl(OPUS_THEMES_URL))
+        QMessageBox.information(self, APP_NAME, _(
+            "Se abrió la galería de temas de Directory Opus en el navegador.\n\n"
+            "1. Abra el tema que le guste y descargue el archivo .dlt adjunto.\n"
+            "2. Aquí, use «Importar archivo…» y elija el .dlt descargado\n"
+            "   (o copie el enlace del archivo y use «Importar desde enlace…»).\n\n"
+            "El tema queda guardado en su lista de temas."))
+
+
 class MainWindow(QMainWindow):
     _default_style = "Fusion"
     favoritesChanged = pyqtSignal()
@@ -3688,6 +4093,7 @@ class MainWindow(QMainWindow):
         for c in (1, 2, 3):
             self.tree.hideColumn(c)
         self.tree.setHeaderHidden(True)
+        self.tree.setObjectName("arbol_carpetas")
         self.tree.setIndentation(self.prefs["tree_indent"])
         self.tree.setMinimumSize(150, 100)
         self.tree.clicked.connect(lambda i: self.active.tab().navigate(self.tree_model.filePath(i)))
@@ -3713,7 +4119,13 @@ class MainWindow(QMainWindow):
         self.fav_dock.setAllowedAreas(Qt.AllDockWidgetAreas)
         self.tree_dock.setAllowedAreas(Qt.AllDockWidgetAreas)
         self.fav_panel.setMinimumSize(150, 80)
-        self.all_docks = [self.fav_dock, self.tree_dock, self.left_dock, self.right_dock] + self.tool_docks
+        self.drives_panel = DrivesWidget(self)
+        self.drives_panel.setMinimumSize(150, 80)
+        self.drives_dock = QDockWidget(_("Unidades"), self)
+        self.drives_dock.setObjectName("drives_dock")
+        self.drives_dock.setWidget(self.drives_panel)
+        self.drives_dock.visibilityChanged.connect(lambda v: v and self.drives_panel.refresh(force=True))
+        self.all_docks = [self.drives_dock, self.fav_dock, self.tree_dock, self.left_dock, self.right_dock] + self.tool_docks
         for d in self.all_docks:
             d.setAllowedAreas(Qt.AllDockWidgetAreas)
         self._sel_timer = QTimer(self)
@@ -3811,15 +4223,17 @@ class MainWindow(QMainWindow):
         self._arranging = True
         keep_active = self.active
         fav, tree, p1, p2 = self.fav_dock, self.tree_dock, self.left_dock, self.right_dock
+        drv = self.drives_dock
         v, props, meta, hsh = self.tool_docks
-        cols = {"tres_der": [fav, p1, p2, v], "tres_izq": [fav, v, p1, p2], "dos": [fav, p1, p2, v],
-                "uno_herr": [fav, p1, v, p2], "vertical": [fav, p1, v]}[name]
+        cols = {"tres_der": [drv, p1, p2, v], "tres_izq": [drv, v, p1, p2], "dos": [drv, p1, p2, v],
+                "uno_herr": [drv, p1, v, p2], "vertical": [drv, p1, v]}[name]
         for d in self.all_docks:
             d.setFloating(False)
             self.removeDockWidget(d)
         self.addDockWidget(Qt.LeftDockWidgetArea, cols[0])
         for a, b in zip(cols, cols[1:]):
             self.splitDockWidget(a, b, Qt.Horizontal)
+        self.splitDockWidget(drv, fav, Qt.Vertical)
         self.splitDockWidget(fav, tree, Qt.Vertical)
         if name == "vertical":
             self.splitDockWidget(p1, p2, Qt.Vertical)
@@ -3844,14 +4258,14 @@ class MainWindow(QMainWindow):
 
     def _size_layout(self, name):
         W = max(self.width(), 900)
-        fav, p1, p2, v = self.fav_dock, self.left_dock, self.right_dock, self.preview_dock
+        fav, p1, p2, v = self.drives_dock, self.left_dock, self.right_dock, self.preview_dock
         side, tools = 230, (0 if name == "dos" else 360)
         panes = [p1] if name in ("uno_herr", "vertical") else [p1, p2]
         rest = max(280, (W - side - tools - 12 * (len(panes) + 2)) // len(panes))
         docks = [fav] + panes + ([v] if tools else [])
         sizes = [side] + [rest] * len(panes) + ([tools] if tools else [])
         self.resizeDocks(docks, sizes, Qt.Horizontal)
-        self.resizeDocks([fav, self.tree_dock], [170, 600], Qt.Vertical)
+        self.resizeDocks([self.drives_dock, self.fav_dock, self.tree_dock], [190, 160, 450], Qt.Vertical)
         if tools:
             H = max(self.height(), 600)
             self.resizeDocks([v, self.props_dock, self.hash_dock],
@@ -4026,7 +4440,7 @@ class MainWindow(QMainWindow):
         for dock, key, sc in ((self.left_dock, "pane1_p", None), (self.right_dock, "pane2_p", None),
                               (self.preview_dock, "preview", "F3"), (self.props_dock, "props_p", "Ctrl+1"),
                               (self.meta_dock, "meta_p", "Ctrl+2"), (self.hash_dock, "hash_p", "Ctrl+3"),
-                              (self.fav_dock, "fav_p", "Ctrl+4")):
+                              (self.fav_dock, "fav_p", "Ctrl+4"), (self.drives_dock, "drives_p", "Ctrl+5")):
             A[key] = dock.toggleViewAction()
             if key in ("pane1_p", "pane2_p"):
                 A[key].setText(_("Panel de archivos ") + ("1" if key == "pane1_p" else "2"))
@@ -4059,14 +4473,9 @@ class MainWindow(QMainWindow):
         self._act(m, _("Adelante"), lambda: self.active.tab().go_forward(), "Alt+Right")
         self._act(m, _("Subir"), lambda: self.active.tab().go_up(), "Alt+Up")
         m.addSeparator()
-        tm = m.addMenu(_("Tema"))
-        g = QActionGroup(self)
-        for t in (N_("Sistema"), N_("Claro"), N_("Oscuro")):
-            a = QAction(_(t), self, checkable=True)
-            a.setChecked(t == self.theme)
-            a.triggered.connect(lambda _, t=t: self.apply_theme(t))
-            g.addAction(a)
-            tm.addAction(a)
+        self.theme_menu = m.addMenu(std_icon("palette"), _("Tema"))
+        self.theme_group = QActionGroup(self)
+        self._fill_theme_menu()
         lm = m.addMenu("🌐 " + _("Idioma") + " / Language")
         lg = QActionGroup(self)
         cur = self.settings.value("language", "auto") or "auto"
@@ -4112,6 +4521,17 @@ class MainWindow(QMainWindow):
                 tb.addSeparator()
             else:
                 tb.addAction(A[k])
+        tb.addSeparator()
+        dm = QMenu(self)
+        dm.aboutToShow.connect(lambda: self._fill_drives(dm))
+        db = QToolButton()
+        db.setIcon(std_icon("drive-removable-media"))
+        db.setText(_("Unidades"))
+        db.setToolTip(_("Unidades: discos, memorias USB, CD/DVD y tarjetas conectados (Ctrl+5 muestra el panel)"))
+        db.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        db.setPopupMode(QToolButton.InstantPopup)
+        db.setMenu(dm)
+        tb.addWidget(db)
         self.addToolBar(tb)
 
     # ---------------- estado / panel activo ----------------
@@ -5245,6 +5665,33 @@ de Ubuntu.</p>
                 a.setEnabled(os.path.isdir(p))
                 a.triggered.connect(lambda _, p=p: self.active.tab().navigate(p))
 
+    def fill_usb_menu(self, sub, d):
+        """Acciones para una unidad externa (abrir, proteger, extracción, imagen, desmontar, montar)."""
+        mp = d["mountpoint"]
+        if mp:
+            sub.addAction(_("Abrir  {mp}").format(mp=mp)).triggered.connect(lambda _, p=mp: (self.show_window(), self.active.tab().navigate(p)))
+            if mp in self.protected_roots:
+                sub.addAction(_("Quitar protección de la unidad")).triggered.connect(
+                    lambda _, p=mp: (self.protected_roots.discard(p), self.refresh_locks()))
+            else:
+                sub.addAction(_("Proteger la unidad (solo lectura)")).triggered.connect(
+                    lambda _, p=mp: (self.protected_roots.add(p), self.refresh_locks()))
+            sub.addSeparator()
+            sub.addAction(_("Extracción forense de archivos…")).triggered.connect(
+                lambda _, d=d: self.open_extraction(disk=d.get("disk") or d["path"], source=d["mountpoint"]))
+            sub.addAction(_("Copia forense bit a bit…")).triggered.connect(
+                lambda _, d=d: self.open_imaging(preselect=d.get("disk") or d["path"]))
+            sub.addSeparator()
+            sub.addAction(_("Desmontar")).triggered.connect(lambda _, d=d: self.usb_unmount(d))
+            sub.addAction(_("Expulsar (desmontar y apagar)")).triggered.connect(lambda _, d=d: self.usb_unmount(d, True))
+        elif d["fstype"] not in UNMOUNTABLE_FS:
+            sub.addAction(_("Montar en solo lectura")).triggered.connect(lambda _, d=d: self.usb_mount_ro(d))
+            sub.addAction(_("Copia forense bit a bit…")).triggered.connect(
+                lambda _, d=d: self.open_imaging(preselect=d.get("disk") or d["path"]))
+        else:
+            a = sub.addAction(_("No se puede montar aquí ({v})").format(v=d['fstype']))
+            a.setEnabled(False)
+
     def _fill_drives(self, menu=None):
         m = menu or self.drives_menu
         m.clear()
@@ -5261,29 +5708,7 @@ de Ubuntu.</p>
             ro = _(" · SOLO LECTURA") if mp and mount_is_ro(mp) else ""
             sub = m.addMenu(std_icon("drive-removable-media", QStyle.SP_DriveHDIcon),
                             f"{usb_label(d)}{prot}{ro}" + ("" if mp else _("  — sin montar")))
-            if mp:
-                sub.addAction(_("Abrir  {mp}").format(mp=mp)).triggered.connect(lambda _, p=mp: (self.show_window(), self.active.tab().navigate(p)))
-                if mp in self.protected_roots:
-                    sub.addAction(_("Quitar protección de la unidad")).triggered.connect(
-                        lambda _, p=mp: (self.protected_roots.discard(p), self.refresh_locks()))
-                else:
-                    sub.addAction(_("Proteger la unidad (solo lectura)")).triggered.connect(
-                        lambda _, p=mp: (self.protected_roots.add(p), self.refresh_locks()))
-                sub.addSeparator()
-                sub.addAction(_("Extracción forense de archivos…")).triggered.connect(
-                    lambda _, d=d: self.open_extraction(disk=d.get("disk") or d["path"], source=d["mountpoint"]))
-                sub.addAction(_("Copia forense bit a bit…")).triggered.connect(
-                    lambda _, d=d: self.open_imaging(preselect=d.get("disk") or d["path"]))
-                sub.addSeparator()
-                sub.addAction(_("Desmontar")).triggered.connect(lambda _, d=d: self.usb_unmount(d))
-                sub.addAction(_("Expulsar (desmontar y apagar)")).triggered.connect(lambda _, d=d: self.usb_unmount(d, True))
-            elif d["fstype"] not in UNMOUNTABLE_FS:
-                sub.addAction(_("Montar en solo lectura")).triggered.connect(lambda _, d=d: self.usb_mount_ro(d))
-                sub.addAction(_("Copia forense bit a bit…")).triggered.connect(
-                    lambda _, d=d: self.open_imaging(preselect=d.get("disk") or d["path"]))
-            else:
-                a = sub.addAction(_("No se puede montar aquí ({v})").format(v=d['fstype']))
-                a.setEnabled(False)
+            self.fill_usb_menu(sub, d)
         others = [x for x in list_mounts() if x[0] not in {d["mountpoint"] for d in usb.values()}]
         if others:
             m.addSeparator()
@@ -5336,21 +5761,115 @@ de Ubuntu.</p>
         m.exec_(view.viewport().mapToGlobal(pos))
 
     # ---------------- tema ----------------
-    def apply_theme(self, name):
-        self.theme = name
+    def resolve_theme(self, theme_id):
+        """Tema a usar para un id (Sistema → claro u oscuro según el sistema operativo)."""
+        theme_id = temas.LEGACY.get(theme_id, theme_id)
+        if theme_id == temas.SYSTEM_ID:
+            return temas.find("oscuro" if system_prefers_dark() else "claro")
+        return temas.find(theme_id) or temas.find("claro")
+
+    def apply_theme(self, theme_id):
+        global CURRENT_THEME
+        theme_id = temas.LEGACY.get(theme_id, theme_id)
+        t = self.resolve_theme(theme_id)
+        if t is None or (not theme_id == temas.SYSTEM_ID and temas.find(theme_id) is None):
+            theme_id = temas.SYSTEM_ID
+            t = self.resolve_theme(theme_id)
+        self.theme = theme_id
+        CURRENT_THEME = t
         app = QApplication.instance()
-        dark = name == "Oscuro" or (name == "Sistema" and system_prefers_dark())
-        if name == "Sistema" and not dark:
-            app.setStyle(QStyleFactory.create(self._default_style))
-            app.setPalette(app.style().standardPalette())
-        else:
-            app.setStyle(QStyleFactory.create("Fusion"))
-            app.setPalette(dark_palette() if dark else app.style().standardPalette())
-        self.dark = dark
-        app.setStyleSheet(button_qss(dark))
+        app.setStyle(QStyleFactory.create("Fusion"))
+        app.setPalette(temas.palette(t))
+        self.dark = t["dark"]
+        c = t["colors"]
+        qss = temas.stylesheet(t, indicator_dir())
+        qss += (f"QTreeView#arbol_carpetas {{ background: {c['tree_bg']}; color: {c['tree_text']}; }}\n"
+                f"QListWidget#lista_unidades, QListWidget#lista_favoritos {{ background: {c['tree_bg']}; "
+                f"color: {c['tree_text']}; }}\n")
+        idir = indicator_dir()
+        if idir:
+            fn = os.path.join(idir, f"cerrar_{c['tab_text'].lstrip('#')}.svg")
+            try:
+                if not os.path.exists(fn):
+                    with open(fn, "w") as fh:
+                        fh.write("<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><path d='M4.5 4.5l7 7M11.5 4.5l-7 7' "
+                                 f"stroke='{c['tab_text']}' stroke-width='1.8' stroke-linecap='round'/></svg>")
+                qss += (f"QTabBar::close-button {{ image: url({fn.replace(chr(92), '/')}); subcontrol-position: right; }}\n"
+                        f"QTabBar::close-button:hover {{ background: {temas.mix(c['tab_bg'], c['accent'], 0.35)}; "
+                        "border-radius: 3px; }\n")
+            except OSError:
+                pass
+        app.setStyleSheet(qss)
+        f = t.get("font") or {}
+        if f.get("family") and f.get("size"):
+            from PyQt5.QtGui import QFont
+            font = QFont(f["family"], int(f["size"]))
+            font.setBold(bool(f.get("bold")))
+            for p in getattr(self, "panes", []):
+                for i in range(p.tabs.count()) if hasattr(p, "tabs") else []:
+                    w = p.tabs.widget(i)
+                    if hasattr(w, "view"):
+                        w.view.setFont(font)
+            self._theme_font = True
+        elif getattr(self, "_theme_font", False):
+            for p in getattr(self, "panes", []):
+                for i in range(p.tabs.count()) if hasattr(p, "tabs") else []:
+                    w = p.tabs.widget(i)
+                    if hasattr(w, "view"):
+                        w.view.setFont(QApplication.font())
+            self._theme_font = False
+        retint_icons(self)
+        for w in QApplication.topLevelWidgets():
+            if w is not self:
+                retint_icons(w)
         self.update_active_style()
+        for p in getattr(self, "panes", []):
+            for v in p.findChildren(QAbstractItemView):
+                v.viewport().update()
+        if hasattr(self, "fav_panel"):
+            self.fav_panel.list and self.fav_panel.refresh()
+        if hasattr(self, "drives_panel"):
+            self.drives_panel.refresh(force=True)
         if hasattr(self, "shield_btn"):
             self.update_shield()
+        if hasattr(self, "theme_group"):
+            self._fill_theme_menu()
+
+    def _fill_theme_menu(self):
+        m = self.theme_menu
+        m.clear()
+        for a in self.theme_group.actions():
+            self.theme_group.removeAction(a)
+        items = [(temas.SYSTEM_ID, _("Sistema (claro u oscuro según el equipo)"))]
+        user = []
+        for t in temas.all_themes():
+            (items if t.get("builtin") else user).append((t["id"], _(t["name"]) if t.get("builtin") else t["name"]))
+
+        def add(tid, label):
+            a = QAction(label, self, checkable=True)
+            a.setChecked(tid == self.theme)
+            a.triggered.connect(lambda _, tid=tid: self.apply_theme(tid))
+            self.theme_group.addAction(a)
+            m.addAction(a)
+        for tid, label in items:
+            add(tid, label)
+        if user:
+            m.addSection(_("Mis temas"))
+            for tid, label in user:
+                add(tid, label)
+        m.addSeparator()
+        m.addAction(std_icon("palette"), _("Administrar temas…"), self.manage_themes)
+        m.addAction(std_icon("download"), _("Importar tema (Directory Opus .dlt o .hftema)…"),
+                    lambda: self.manage_themes(action="import"))
+        m.addAction(std_icon("web"), _("Buscar temas de Directory Opus en internet"),
+                    lambda: QDesktopServices.openUrl(QUrl(OPUS_THEMES_URL)))
+
+    def manage_themes(self, action=None):
+        dlg = ThemeManager(self)
+        if action == "import":
+            QTimer.singleShot(0, dlg.import_file)
+        dlg.exec_()
+        self._fill_theme_menu()
 
     # ---------------- ayuda ----------------
     def show_shortcuts(self):
@@ -5448,7 +5967,7 @@ de Ubuntu.</p>
         g = s.value("geometry")
         if g:
             self.restoreGeometry(g)
-        st = s.value("state_v4")
+        st = s.value("state_v5")
         self.apply_layout(self.layout_name)
         if st:
             self.restoreState(st)
@@ -5524,7 +6043,7 @@ de Ubuntu.</p>
             s.setValue(f"{key}_cur", pane.tabs.currentIndex())
             s.setValue(f"{key}_locked", pane.locked)
         s.setValue("geometry", self.saveGeometry())
-        s.setValue("state_v4", self.saveState())
+        s.setValue("state_v5", self.saveState())
         s.setValue("layout", self.layout_name)
         for k, v in self.prefs.items():
             s.setValue(f"pref_{k}", v)

@@ -5,6 +5,20 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ---
 
+## [1.10] — 2026-12-10
+
+### Agregado
+- **Panel Unidades** (Ctrl+5): memorias USB, discos externos, tarjetas, CD/DVD y demás unidades siempre a la vista, arriba de Favoritos. Se actualiza solo al conectar o quitar una unidad, aunque el programa ya esté abierto. Clic para abrir; las que están sin montar se montan en solo lectura. Botón **Unidades** en la barra de herramientas. Vea [Unidades externas](docs/07-unidades-externas-y-proteccion.md#panel-unidades-acceso-rápido).
+- **Temas**: Windows 11 claro y oscuro, Dracula, Nord, Solarized claro y Alto contraste, además de Sistema, Claro y Oscuro.
+- **Administrador y editor de temas**: miniatura de cada tema, duplicar, editar colores y fuente, eliminar, exportar e importar `.hftema`.
+- **Temas de Directory Opus**: importe un `.dlt` (archivo o enlace) y se convierte a este programa. Botón para buscar temas en la galería de Directory Opus. Vea [Temas](docs/14-temas.md).
+
+### Cambiado
+- **Iconos nuevos** dibujados con el color del tema: ya no se pierden en el tema claro y se ven mejor en el oscuro (Material Design Icons, licencia Apache 2.0).
+- Las carpetas se distinguen de los archivos por su color en la lista.
+- El borde del panel activo y la pestaña activa usan el color de acento del tema.
+- Se reinicia una vez la posición de los paneles para acomodar el panel Unidades.
+
 ## [1.9] — 2026-12-02
 
 ### Agregado

@@ -8,7 +8,7 @@
 
 ## Editor de permisos (F4)
 
-![Editor de permisos](https://raw.githubusercontent.com/hfuentese/explorador-forense/main/docs/img/permisos.png)
+![Editor de permisos](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/permisos.png)
 
 Se abre con **F4**, con *Operaciones → Permisos y propietario…*, con el clic derecho o con el botón del panel Propiedades.
 

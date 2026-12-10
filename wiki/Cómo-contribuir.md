@@ -10,7 +10,7 @@
 | Proponer una función | Abra un **Issue** con la plantilla *Propuesta de mejora* |
 | Preguntar o comentar ideas | Use **Discussions** (si está activado) |
 | Corregir documentación | Edite el archivo en GitHub y envíe un *Pull Request* |
-| Traducir o corregir un idioma | Edite `idiomas/<código>.json` (vea [docs/12-idiomas.md](https://github.com/hfuentese/explorador-forense/blob/main/Idiomas)) |
+| Traducir o corregir un idioma | Edite `idiomas/<código>.json` (vea [docs/12-idiomas.md](https://github.com/hfuentese/hf-file-explorer/blob/main/Idiomas)) |
 | Programar una mejora | Siga los pasos de abajo |
 
 ## Preparar el entorno (Ubuntu 24.04)

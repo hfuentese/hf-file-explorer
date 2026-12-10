@@ -15,7 +15,7 @@ HF File Explorer está disponible en 10 idiomas:
 | `ru_RU` | Русский | |
 | `zh_CN` | 简体中文 | Recomendado: `sudo apt install fonts-noto-cjk` |
 
-![Preferencias: idioma de la interfaz](https://raw.githubusercontent.com/hfuentese/explorador-forense/main/docs/img/preferencias_idioma.png)
+![Preferencias: idioma de la interfaz](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/preferencias_idioma.png)
 
 ## Cambiar el idioma
 
@@ -54,7 +54,7 @@ Los botones estándar de los diálogos (Aceptar, Cancelar, Sí, No…) los tradu
 python3 idiomas/revisar_traducciones.py fr_FR
 ```
 
-5. Envíe el cambio con un *Pull Request* (vea [CONTRIBUTING.md](https://github.com/hfuentese/explorador-forense/blob/main/CONTRIBUTING.md)).
+5. Envíe el cambio con un *Pull Request* (vea [CONTRIBUTING.md](https://github.com/hfuentese/hf-file-explorer/blob/main/CONTRIBUTING.md)).
 
 ## Agregar un idioma nuevo
 

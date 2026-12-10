@@ -10,7 +10,7 @@ SHARE="$B/usr/share/$PKG"
 install -d "$B/DEBIAN" "$B/usr/bin" "$SHARE/idiomas" "$B/usr/share/applications" \
            "$B/usr/share/metainfo" "$B/usr/share/icons/hicolor/scalable/apps" \
            "$B/usr/share/doc/$PKG" "$B/usr/share/man/man1"
-install -m 644 "$DIR/HFFileExplorer.py" "$DIR/i18n.py" "$DIR/plataforma.py" "$DIR/certificacion_core.py" "$DIR/certificacion_hash.py" \
+install -m 644 "$DIR/HFFileExplorer.py" "$DIR/i18n.py" "$DIR/plataforma.py" "$DIR/temas.py" "$DIR/iconos_ui.py" "$DIR/certificacion_core.py" "$DIR/certificacion_hash.py" \
                "$DIR/forense_adquisicion.py" "$DIR/hf-file-explorer.svg" "$SHARE/"
 install -m 755 "$DIR/adquisicion_helper.py" "$SHARE/"
 install -m 644 "$DIR"/idiomas/*.json "$SHARE/idiomas/"

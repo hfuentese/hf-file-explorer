@@ -66,6 +66,24 @@ class PruebasInterfaz(unittest.TestCase):
             esperar(150)
         self.w.apply_layout("tres_der")
 
+    def test_panel_unidades(self):
+        self.assertTrue(self.w.drives_dock.isVisible())
+        self.w.drives_panel.refresh(force=True)
+        self.assertGreater(self.w.drives_panel.list.count(), 0)   # al menos «Sistema /» o C:
+
+    def test_temas(self):
+        import temas
+        for t in [temas.SYSTEM_ID] + [x["id"] for x in temas.BUILTIN] + ["Oscuro"]:
+            self.w.apply_theme(t)
+            esperar(50)
+            self.assertFalse(self.E.std_icon("go-up").isNull())
+        self.assertEqual(self.w.theme, "oscuro")          # nombre antiguo convertido
+        self.w.apply_theme("no-existe")
+        self.assertEqual(self.w.theme, temas.SYSTEM_ID)
+        dlg = self.E.ThemeManager(self.w)
+        self.assertGreaterEqual(dlg.list.count(), len(temas.BUILTIN) + 1)
+        dlg.close()
+
 
 if __name__ == "__main__":
     unittest.main()

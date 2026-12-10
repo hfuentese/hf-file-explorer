@@ -9,6 +9,7 @@
 | **Barra de menús** | Archivo, Editar, Operaciones, Herramientas forenses, Ver, Favoritos, Unidades y Ayuda |
 | **Barra de herramientas** | Accesos rápidos: pestaña, carpeta, copiar, mover, papelera, permisos, propiedades, Certificación Digital Hash, buscar, terminal, actualizar y el escudo 🛡 de protección |
 | **Panel 1 y Panel 2** | Los dos paneles de archivos, cada uno con sus pestañas |
+| **Unidades** | Discos, memorias USB, CD/DVD y tarjetas conectados; clic para abrirlos (vea [Unidades externas](07-unidades-externas-y-proteccion.md#panel-unidades-acceso-rápido)) |
 | **Favoritos** | Carpetas marcadas con ♥ |
 | **Carpetas** | Árbol de todo el sistema de archivos |
 | **Visor, Propiedades, Metadatos, Hash** | Paneles de herramientas que muestran información del archivo seleccionado |
@@ -83,9 +84,9 @@ Otras opciones del mismo menú:
 
 ## Tema
 
-*Ver → Tema*: **Sistema**, **Claro** u **Oscuro**. Se guarda para la próxima vez. **Sistema** sigue el modo claro u oscuro de Ubuntu.
+*Ver → Tema*: **Sistema** (sigue el modo claro u oscuro del equipo), **Claro**, **Oscuro**, Windows 11, Dracula, Nord, Solarized, Alto contraste y los temas que usted cree o importe, incluidos los de **Directory Opus**. Se guarda para la próxima vez. Vea [Temas](14-temas.md).
 
-En todos los temas los botones tienen borde y cambian de color al pasar el mouse, al presionarlos y cuando están desactivados, para distinguirlos siempre del fondo.
+Los iconos se dibujan con el color del tema y los botones tienen borde y cambian de color al pasar el mouse, al presionarlos y cuando están desactivados, para distinguirlos siempre del fondo.
 
 ## Idioma
 

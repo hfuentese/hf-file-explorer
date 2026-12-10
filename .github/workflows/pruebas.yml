@@ -74,7 +74,7 @@ jobs:
         run: python -m pip install "PyQt5>=5.15,<5.16" pyinstaller pyflakes
 
       - name: Revisar el código (pyflakes)
-        run: python -m pyflakes HFFileExplorer.py plataforma.py i18n.py certificacion_core.py certificacion_hash.py forense_adquisicion.py tests
+        run: python -m pyflakes HFFileExplorer.py plataforma.py temas.py iconos_ui.py i18n.py certificacion_core.py certificacion_hash.py forense_adquisicion.py tests
 
       - name: Diagnóstico de arranque en Windows
         env:
@@ -117,7 +117,7 @@ jobs:
             --add-data "hf-file-explorer.svg;." \
             --add-data "iconos/hf-file-explorer-256.png;iconos" \
             --hidden-import PyQt5.QtSvg \
-            --hidden-import certificacion_hash --hidden-import certificacion_core --hidden-import forense_adquisicion \
+            --hidden-import certificacion_hash --hidden-import certificacion_core --hidden-import temas --hidden-import iconos_ui --hidden-import forense_adquisicion \
             HFFileExplorer.py
 
       - name: Probar que el ejecutable arranca

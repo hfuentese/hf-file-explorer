@@ -46,7 +46,8 @@ Desarrollado por **M.C. Héctor Fuentes Estolano**, Perito en Informática Foren
 11. [Copia forense, extracción forense, actas y bitácoras](Copia-y-extracción-forense)
 12. [Idiomas y traducciones](Idiomas)
 13. [HF File Explorer en Windows](Windows)
+14. [Temas (y temas de Directory Opus)](Temas)
 
-[Historial de cambios (1.0 → 1.8)](Historial-de-cambios)
+[Historial de cambios (1.0 → 1.10)](Historial-de-cambios)
 
 > **Aviso para uso pericial.** La protección del programa **no sustituye** a un bloqueador de escritura físico. Quien lo use en peritajes es responsable de validar los resultados con los procedimientos de su laboratorio.

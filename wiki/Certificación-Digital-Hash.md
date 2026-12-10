@@ -1,6 +1,6 @@
 # 6. Certificación Digital Hash (integrada)
 
-![Certificación Digital Hash](https://raw.githubusercontent.com/hfuentese/explorador-forense/main/docs/img/certificacion_digital_hash.png)
+![Certificación Digital Hash](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/certificacion_digital_hash.png)
 
 **Certificación Digital Hash** es la herramienta de cálculo de hashes del mismo autor, una reimplementación para Linux inspirada en HashMyFiles de NirSoft. Viene integrada en el explorador con **el mismo núcleo de cálculo** (`certificacion_core.py`), así que los resultados, los formatos de exportación y la configuración son los mismos que en la aplicación independiente.
 

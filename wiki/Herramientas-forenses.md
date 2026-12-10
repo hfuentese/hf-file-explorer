@@ -28,7 +28,7 @@ Al terminar muestra una tabla con origen, destino, tamaño, SHA-256 y resultado 
 
 ## Listado forense de carpeta (Ctrl+E)
 
-![Listado forense](https://raw.githubusercontent.com/hfuentese/explorador-forense/main/docs/img/hash_listado.png)
+![Listado forense](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/hash_listado.png)
 
 Recorre la carpeta del panel activo. Tiene dos modos:
 
@@ -61,7 +61,7 @@ Botones: *Editar permisos…*, *Calcular hash…* y *Copiar al portapapeles*.
 
 ### Panel Metadatos (Ctrl+2)
 
-![Metadatos](https://raw.githubusercontent.com/hfuentese/explorador-forense/main/docs/img/metadatos.png)
+![Metadatos](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/metadatos.png)
 
 - **Sistema de archivos**: archivo, creación (birth), mtime, atime, ctime, tamaño, permisos, UID/GID, inodo, enlaces, dispositivo y destino del enlace.
 - **Firma del archivo**: el tipo por **contenido** y el tipo por **extensión**. Si no coinciden, muestra **⚠ La extensión NO coincide con el contenido** (por ejemplo, una imagen PNG renombrada a `.pdf`). También muestra los **primeros 16 bytes** en hexadecimal.

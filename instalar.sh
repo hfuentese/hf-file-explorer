@@ -13,7 +13,7 @@ rm -rf "$HOME/.local/share/explorador-forense" "$HOME/.local/share/explorador-du
 rm -f "$HOME/.local/share/applications/mx.hectorfe.ExploradorForense.desktop" \
       "$HOME/.local/share/applications/explorador-forense.desktop" \
       "$HOME/.local/share/metainfo/mx.hectorfe.ExploradorForense.metainfo.xml"
-cp "$DIR/HFFileExplorer.py" "$DIR/i18n.py" "$DIR/plataforma.py" "$DIR/certificacion_core.py" "$DIR/certificacion_hash.py" \
+cp "$DIR/HFFileExplorer.py" "$DIR/i18n.py" "$DIR/plataforma.py" "$DIR/temas.py" "$DIR/iconos_ui.py" "$DIR/certificacion_core.py" "$DIR/certificacion_hash.py" \
    "$DIR/forense_adquisicion.py" "$DIR/adquisicion_helper.py" "$DIR/hf-file-explorer.svg" "$APP/"
 cp "$DIR"/idiomas/*.json "$APP/idiomas/"
 cp "$DIR/hf-file-explorer.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/"

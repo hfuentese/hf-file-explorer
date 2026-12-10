@@ -70,6 +70,7 @@ También están en la aplicación: **Ayuda → Atajos de teclado** (F1).
 | Ctrl+2 | Metadatos |
 | Ctrl+3 | Hash |
 | Ctrl+4 | Favoritos |
+| Ctrl+5 | Unidades |
 | Ctrl+Shift+T | Árbol de carpetas |
 | Ctrl+Shift+9 | Mostrar todos los paneles |
 | Ctrl+Shift+0 | Restablecer el diseño de columnas |

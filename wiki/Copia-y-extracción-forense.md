@@ -12,7 +12,7 @@
 
 ## Al conectar una unidad
 
-![Unidad conectada](https://raw.githubusercontent.com/hfuentese/explorador-forense/main/docs/img/unidad_conectada.png)
+![Unidad conectada](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/unidad_conectada.png)
 
 Cuando conecta una memoria USB, un disco externo, un CD/DVD o una tarjeta, el programa muestra el diálogo **«Unidad conectada»** con el tipo, el nombre, el modelo, el dispositivo, el sistema de archivos y el tamaño, y pregunta:
 
@@ -35,7 +35,7 @@ Las dos operaciones también se abren desde el menú:
 
 ## Copia forense bit a bit
 
-![Copia forense](https://raw.githubusercontent.com/hfuentese/explorador-forense/main/docs/img/copia_forense.png)
+![Copia forense](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/copia_forense.png)
 
 ### Origen
 
@@ -67,7 +67,7 @@ Comprobaciones antes de empezar:
 
 ### Avance
 
-![Resultado de la copia forense](https://raw.githubusercontent.com/hfuentese/explorador-forense/main/docs/img/copia_forense_resultado.png)
+![Resultado de la copia forense](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/copia_forense_resultado.png)
 
 - La ventana muestra la fase (copiando, verificando, segunda lectura), la barra de avance, la velocidad, el tiempo restante y un registro en vivo.
 - El botón **Cancelar** detiene la copia de forma segura.

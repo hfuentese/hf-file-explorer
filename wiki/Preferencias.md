@@ -2,7 +2,7 @@
 
 *Ver → Preferencias…* (**Ctrl+,**)
 
-![Preferencias](https://raw.githubusercontent.com/hfuentese/explorador-forense/main/docs/img/preferencias.png)
+![Preferencias](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/preferencias.png)
 
 ## Idioma / Language
 

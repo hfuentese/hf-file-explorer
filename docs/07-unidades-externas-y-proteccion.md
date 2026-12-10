@@ -80,6 +80,18 @@ Para **máxima garantía**, en *Preferencias → Unidades externas* use el botó
 
 > La protección por software **no sustituye** a un bloqueador de escritura físico para evidencia original.
 
+## Panel Unidades (acceso rápido)
+
+A la izquierda, arriba de *Favoritos*, el panel **Unidades** muestra siempre lo que hay conectado: memorias USB, discos externos, tarjetas, CD/DVD, otros montajes y la raíz del sistema. En Windows muestra las unidades C:, D:, E:…
+
+- Se actualiza **solo** al conectar, montar, desmontar o quitar una unidad, aunque el programa ya estuviera abierto. El botón ⟳ lo actualiza a mano.
+- Cada unidad muestra su nombre y, abajo, tipo, tamaño, sistema de archivos y si está **sin montar**, **protegida** o en **solo lectura**.
+- **Clic**: abre la unidad en el panel activo. Si está sin montar, pregunta si quiere montarla en solo lectura.
+- **Clic derecho**: abrir en pestaña nueva o en el otro panel, copiar ruta, agregar a favoritos y las mismas acciones del menú Unidades (proteger, extracción forense, copia bit a bit, desmontar, expulsar).
+- Se muestra u oculta con **Ctrl+5** o *Ver → Paneles → Unidades*. Se puede arrastrar a otra orilla como los demás paneles.
+
+En la barra de herramientas, el botón **Unidades** despliega la misma lista como menú.
+
 ## Menú Unidades
 
 Para cada unidad externa conectada:

@@ -52,7 +52,7 @@
 
 ## Renombrado masivo (Ctrl+M)
 
-![Renombrado masivo](https://raw.githubusercontent.com/hfuentese/explorador-forense/main/docs/img/renombrado_masivo.png)
+![Renombrado masivo](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/renombrado_masivo.png)
 
 - **Plantilla** con estas variables:
 

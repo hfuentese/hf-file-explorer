@@ -17,7 +17,7 @@ import re
 import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODULOS = ["HFFileExplorer.py", "forense_adquisicion.py", "certificacion_hash.py", "certificacion_core.py"]
+MODULOS = ["HFFileExplorer.py", "forense_adquisicion.py", "certificacion_hash.py", "certificacion_core.py", "temas.py"]
 sys.path.insert(0, RAIZ)
 from i18n import LANGUAGES, SOURCE  # noqa: E402
 
