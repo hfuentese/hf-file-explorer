@@ -34,7 +34,7 @@ También están en la aplicación: **Ayuda → Atajos de teclado** (F1).
 | Ctrl+U | Intercambiar paneles |
 | Ctrl+= | El otro panel muestra esta misma carpeta |
 | Ctrl+H | Mostrar archivos ocultos |
-| Ctrl+Shift+F | Vista plana |
+| Ctrl+Shift+F | Incluir subcarpetas (todos los archivos en una lista) |
 
 ## Edición y selección
 

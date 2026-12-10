@@ -66,6 +66,24 @@ class PruebasInterfaz(unittest.TestCase):
             esperar(150)
         self.w.apply_layout("tres_der")
 
+    def test_incluir_subcarpetas(self):
+        base = os.path.join(self.home.name, "plana")
+        for i in range(30):
+            d = os.path.join(base, f"c{i}", "sub")
+            os.makedirs(d)
+            for j in range(100):
+                open(os.path.join(d, f"a{j}.txt"), "w").close()
+        self.w.left.tab().navigate(base)
+        esperar(200)
+        self.w.left.flat_btn.setChecked(True)
+        for _i in range(100):
+            if not self.w.left.tab().flat_loading:
+                break
+            esperar(100)
+        self.assertEqual(self.w.left.tab().flat_model.rowCount(), 3000)
+        self.w.left.flat_btn.setChecked(False)
+        self.assertFalse(self.w.left.tab().flat)
+
     def test_panel_unidades(self):
         self.assertTrue(self.w.drives_dock.isVisible())
         self.w.drives_panel.refresh(force=True)

@@ -74,9 +74,11 @@
 
 Deshace el último renombrado, ya sea individual o masivo. Se pueden deshacer varios, en orden inverso.
 
-## Vista plana (Ctrl+Shift+F)
+## Incluir subcarpetas (Ctrl+Shift+F)
 
-Muestra **todos los archivos de todas las subcarpetas** en una sola lista, con su ruta relativa. Sobre esa lista puede ordenar, filtrar, copiar, calcular hash, cambiar permisos y exportar. Se desactiva con el mismo botón o al cambiar de carpeta.
+Muestra **todos los archivos de todas las subcarpetas** en una sola lista, con su ruta relativa. Sobre esa lista puede ordenar, filtrar, copiar, calcular hash, cambiar permisos y exportar. Se desactiva con el mismo botón o al cambiar de carpeta. (En versiones anteriores se llamaba *Vista plana*.)
+
+La lista se llena poco a poco mientras se recorren las subcarpetas; la barra de estado dice *Buscando en subcarpetas…* y el programa sigue respondiendo. En carpetas enormes (por ejemplo `/` o un disco completo) se muestran los primeros 200 000 archivos; para ver el resto, entre a una subcarpeta.
 
 ## Comparar paneles (Ctrl+K)
 

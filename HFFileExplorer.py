@@ -56,7 +56,7 @@ APP_WEB = "https://hectorfe.com"
 APP_EMAIL = "perito@hectorfe.com"
 APP_REPO = "https://github.com/hfuentese/hf-file-explorer"
 OPUS_THEMES_URL = "https://resource.dopus.com/c/themes/24"
-APP_VERSION = "1.10"
+APP_VERSION = "1.10.1"
 PERITO_DEFAULT = "M.C. Héctor Fuentes Estolano"
 CHUNK = 1024 * 1024
 ALGOS = ["md5", "sha1", "sha256"]
@@ -681,20 +681,23 @@ class SearchWorker(QThread):
 
 
 class ListWorker(QThread):
-    """Recorre una carpeta completa para la vista plana."""
+    """Recorre una carpeta completa para «Incluir subcarpetas» (vista plana)."""
     batch = pyqtSignal(list)
     completed = pyqtSignal(int)
+    LIMIT = 200000          # más que esto no cabe con fluidez en una lista; se avisa al usuario
 
     def __init__(self, root, hidden):
         super().__init__()
         self.root, self.hidden = root, hidden
         self._cancel = False
+        self.truncated = False
 
     def cancel(self):
         self._cancel = True
 
     def run(self):
         buf, n = [], 0
+        last = time.monotonic()
         for root, dirs, files in os.walk(self.root, followlinks=False):
             if self._cancel:
                 break
@@ -703,16 +706,24 @@ class ListWorker(QThread):
                 files = [f for f in files if not f.startswith(".")]
             dirs.sort(key=str.lower)
             for f in sorted(files, key=str.lower):
+                if self._cancel:
+                    break
                 p = os.path.join(root, f)
                 try:
                     st = os.lstat(p)
                 except OSError:
                     continue
-                buf.append((p, st))
+                buf.append((p, st, owner_of(st, p)))     # el propietario se calcula aquí, no en la ventana
                 n += 1
-                if len(buf) >= 500:
+                if n >= self.LIMIT:
+                    self.truncated = True
+                    self._cancel = True
+                    break
+                if len(buf) >= 3000 or (buf and time.monotonic() - last > 0.3):
                     self.batch.emit(buf)
                     buf = []
+                    last = time.monotonic()
+                    self.msleep(40)                       # deja respirar a la ventana
         if buf:
             self.batch.emit(buf)
         self.completed.emit(n)
@@ -1096,6 +1107,9 @@ class FileTab(QWidget):
         self.pending_select = None
         self.flat = False
         self.flat_worker = None
+        self.flat_loading = False
+        self.flat_truncated = False
+        self._icon_cache = {}
         self.hidden_count = 0
 
         self.model = FSModel(self)
@@ -1285,10 +1299,18 @@ class FileTab(QWidget):
         text = text.strip()
         if self.flat:
             t = text.lower()
+            if not t and not getattr(self, "_flat_filtered", False):
+                return                      # nada que mostrar u ocultar (evita recorrer miles de filas)
+            pats = [x.strip() for x in t.split(";") if x.strip()]
+            wild = any(c in t for c in "*?[")
+            root = self.view.rootIndex()
+            self.view.setUpdatesEnabled(False)
             for r in range(self.flat_model.rowCount()):
                 name = os.path.basename(self.flat_model.item(r, 0).data(Qt.UserRole)).lower()
-                ok = (not t) or (fnmatch.fnmatch(name, t) if any(c in t for c in "*?[") else t in name)
-                self.view.setRowHidden(r, self.view.rootIndex(), not ok)
+                ok = (not t) or (any(fnmatch.fnmatch(name, x) for x in pats) if wild else t in name)
+                self.view.setRowHidden(r, root, not ok)
+            self.view.setUpdatesEnabled(True)
+            self._flat_filtered = bool(t)
             return
         if not text:
             self.model.setNameFilters([])
@@ -1306,15 +1328,19 @@ class FileTab(QWidget):
         self.flat = on
         if on:
             self.flat_model.removeRows(0, self.flat_model.rowCount())
+            self._flat_filtered = False
             self.set_expandable(False)
             self.view.setModel(self.flat_model)
             self.view.setRootIndex(self.flat_model.invisibleRootItem().index())
             self._connect_selection()
             self._setup_header()
             self.view.setColumnWidth(0, 420)
+            self.view.setSortingEnabled(False)
+            self.flat_loading = True
+            self._icon_cache = {}
             self.flat_worker = ListWorker(self.path, self.show_hidden)
             self.flat_worker.batch.connect(self._flat_batch)
-            self.flat_worker.completed.connect(lambda n: self.selectionChanged.emit())
+            self.flat_worker.completed.connect(self._flat_done)
             self.flat_worker.start()
         else:
             self.view.setModel(self.model)
@@ -1324,15 +1350,35 @@ class FileTab(QWidget):
             self.set_expandable(self.prefs["expandable"])
         self.pane.update_status()
 
+    def _flat_done(self, n):
+        self.flat_loading = False
+        self.flat_truncated = bool(self.flat_worker and self.flat_worker.truncated)
+        if self.flat:
+            self.view.setSortingEnabled(True)
+            if self.pane.filter_edit.text().strip():
+                self.set_name_filter(self.pane.filter_edit.text())
+        self.selectionChanged.emit()
+
+    def _flat_icon(self, p, st):
+        key = "/" if stat.S_ISDIR(st.st_mode) else ("@" if stat.S_ISLNK(st.st_mode) else os.path.splitext(p)[1].lower())
+        ic = self._icon_cache.get(key)
+        if ic is None:
+            ic = self._icon_cache[key] = self.model.iconProvider().icon(QFileInfo(p))
+        return ic
+
     def _flat_batch(self, items):
+        if not self.flat or self.sender() is not self.flat_worker:
+            return
         mono = QFontDatabase.systemFont(QFontDatabase.FixedFont)
-        self.view.setSortingEnabled(False)
-        for p, st in items:
+        hidden_col = QColor(CURRENT_THEME["colors"]["hidden_text"])
+        folder_col = QColor(CURRENT_THEME["colors"]["folder_text"])
+        self.view.setUpdatesEnabled(False)
+        for p, st, owner in items:
             rel = os.path.relpath(p, self.path)
             it0 = QStandardItem(rel)
             it0.setData(p, Qt.UserRole)
             it0.setData(rel.lower(), Qt.UserRole + 1)
-            it0.setIcon(self.model.iconProvider().icon(QFileInfo(p)))
+            it0.setIcon(self._flat_icon(p, st))
             it1 = QStandardItem(human_size(st.st_size))
             it1.setData(st.st_size, Qt.UserRole + 1)
             it1.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
@@ -1344,7 +1390,7 @@ class FileTab(QWidget):
             it4 = QStandardItem(stat.filemode(st.st_mode) + f"  {stat.S_IMODE(st.st_mode):04o}")
             it4.setFont(mono)
             it4.setData(it4.text(), Qt.UserRole + 1)
-            it5 = QStandardItem(owner_of(st, p))
+            it5 = QStandardItem(owner)
             it5.setData(it5.text(), Qt.UserRole + 1)
             row = [it0, it1, it2, it3, it4, it5]
             if stat.S_ISLNK(st.st_mode) and FSModel.bold_links:
@@ -1355,15 +1401,15 @@ class FileTab(QWidget):
                 it0.setToolTip(_("Enlace simbólico → ") + os.readlink(p) if os.path.islink(p) else "")
             if FSModel.dim_hidden and any(part.startswith(".") for part in rel.split(os.sep)):
                 for it in row:
-                    it.setForeground(QColor(CURRENT_THEME["colors"]["hidden_text"]))
+                    it.setForeground(hidden_col)
             elif stat.S_ISDIR(st.st_mode):
                 for it in row:
-                    it.setForeground(QColor(CURRENT_THEME["colors"]["folder_text"]))
+                    it.setForeground(folder_col)
             for it in row:
                 it.setEditable(False)
             self.flat_model.appendRow(row)
-        self.view.setSortingEnabled(True)
-        self.selectionChanged.emit()
+        self.view.setUpdatesEnabled(True)
+        self.pane.update_status()
 
     def row_count(self):
         if self.flat:
@@ -1452,9 +1498,12 @@ class FilePane(QFrame):
         self.filter_edit.textChanged.connect(lambda t: self.tab().set_name_filter(t))
         frow.addWidget(self.filter_edit)
         self.flat_btn = QToolButton()
-        self.flat_btn.setText(_("Vista plana"))
+        self.flat_btn.setText(_("Incluir subcarpetas"))
+        self.flat_btn.setIcon(std_icon("view-flat"))
+        self.flat_btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self.flat_btn.setCheckable(True)
-        self.flat_btn.setToolTip(_("Mostrar todos los archivos de todas las subcarpetas en una sola lista (Ctrl+Shift+F)"))
+        self.flat_btn.setToolTip(_("Mostrar en una sola lista los archivos de esta carpeta y de todas sus subcarpetas "
+                                   "(Ctrl+Shift+F). Vuelva a presionarlo para regresar a la vista normal."))
         self.flat_btn.toggled.connect(self._flat_toggled)
         frow.addWidget(self.flat_btn)
         lay.addLayout(frow)
@@ -1631,7 +1680,12 @@ class FilePane(QFrame):
         except OSError:
             free = ""
         if t.flat:
-            txt = _("Vista plana: {n} archivos").format(n=n)
+            if t.flat_loading:
+                txt = _("Buscando en subcarpetas… {n} archivos").format(n=n)
+            elif t.flat_truncated:
+                txt = _("Todas las subcarpetas: primeros {n} archivos (hay más; entre a una subcarpeta)").format(n=n)
+            else:
+                txt = _("Todas las subcarpetas: {n} archivos").format(n=n)
         else:
             txt = _("{d} carpetas, {f} archivos").format(d=d, f=f)
         if t.hidden_count and not t.show_hidden and not t.flat:
@@ -4431,7 +4485,7 @@ class MainWindow(QMainWindow):
         m = mb.addMenu(_("&Ver"))
         self.view_menu = m
         A["hidden"] = self._act(m, _("Mostrar archivos ocultos"), self.set_hidden, "Ctrl+H", checkable=True, checked=self.show_hidden)
-        A["flat"] = self._act(m, _("Vista plana (todos los archivos de subcarpetas)"), lambda: self.active.flat_btn.toggle(), "Ctrl+Shift+F")
+        A["flat"] = self._act(m, _("Incluir subcarpetas (todos los archivos en una lista)"), lambda: self.active.flat_btn.toggle(), "Ctrl+Shift+F")
         A["tree"] = self.tree_dock.toggleViewAction()
         A["tree"].setText(_("Árbol de carpetas"))
         A["tree"].setShortcut(QKeySequence("Ctrl+Shift+T"))
@@ -5261,7 +5315,7 @@ de Ubuntu.</p>
         if not src or not self.guard(dst):
             return
         if self.other_pane().tab().flat:
-            QMessageBox.information(self, APP_NAME, _("Desactive la vista plana del panel destino."))
+            QMessageBox.information(self, APP_NAME, _("Desactive «Incluir subcarpetas» en el panel destino."))
             return
         names = os.path.basename(src[0]) if len(src) == 1 else _("{n} elementos").format(n=len(src))
         txt = _("Copia verificada (SHA-256) de") if verify else _("Copiar")
@@ -5525,7 +5579,7 @@ de Ubuntu.</p>
     def compare(self):
         a, b = self.left.tab(), self.right.tab()
         if a.flat or b.flat:
-            QMessageBox.information(self, APP_NAME, _("Desactive la vista plana para comparar."))
+            QMessageBox.information(self, APP_NAME, _("Desactive «Incluir subcarpetas» para comparar."))
             return
         na, nb = a.all_names(), b.all_names()
 
@@ -5899,7 +5953,7 @@ de Ubuntu.</p>
 <tr><td><b>F10 / Ctrl+Shift+H</b></td><td>Calcular hash de la selección</td></tr>
 <tr><td><b>Alt+Enter</b></td><td>Propiedades y metadatos (MAC + creación)</td></tr>
 <tr><td><b>Ctrl+H</b></td><td>Mostrar archivos ocultos</td></tr>
-<tr><td><b>Ctrl+Shift+F</b></td><td>Vista plana (todos los archivos de subcarpetas)</td></tr>
+<tr><td><b>Ctrl+Shift+F</b></td><td>Incluir subcarpetas: todos los archivos en una lista</td></tr>
 <tr><td><b>Ctrl+F</b></td><td>Buscar archivos (nombre y contenido)</td></tr>
 <tr><td><b>Ctrl+E</b></td><td>Exportar listado forense de la carpeta</td></tr>
 <tr><td><b>Ctrl+K</b></td><td>Comparar paneles</td></tr>

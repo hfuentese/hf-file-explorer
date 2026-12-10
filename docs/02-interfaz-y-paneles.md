@@ -29,7 +29,7 @@ Cada panel tiene:
   - Los archivos ocultos se ven atenuados cuando están visibles (Ctrl+H).
   - Cada carpeta tiene un **♡** para agregarla a favoritos.
 - **Filtro**: escriba texto (por ejemplo `factura`) o comodines separados por `;` (por ejemplo `*.jpg;*.png`).
-- **Vista plana**: muestra en una sola lista todos los archivos de todas las subcarpetas.
+- **Incluir subcarpetas** (botón junto al filtro): muestra en una sola lista todos los archivos de la carpeta y de todas sus subcarpetas. Se presiona otra vez para volver.
 - **Barra de estado del panel**: carpetas y archivos, ocultos sin mostrar, selección con su tamaño y espacio libre. Si la carpeta está protegida, indica **🔒 UNIDAD PROTEGIDA** o **🔒 PROTEGIDO**.
 
 El **panel activo** tiene borde de color (rojo si está protegido) y su título lleva **▶**. La tecla **Tab** cambia de panel.

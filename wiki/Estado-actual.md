@@ -1,6 +1,6 @@
 # Estado actual
 
-**Versión publicada:** 1.10 (10 de diciembre de 2026) · **Plataformas:** Ubuntu/Linux y Windows 10/11 · **Licencia:** GPL-3.0-or-later · **Plataforma probada:** Ubuntu 22.04 y 24.04 (Python 3 + PyQt5)
+**Versión publicada:** 1.10.1 (10 de diciembre de 2026) · **Plataformas:** Ubuntu/Linux y Windows 10/11 · **Licencia:** GPL-3.0-or-later · **Plataforma probada:** Ubuntu 22.04 y 24.04 (Python 3 + PyQt5)
 
 ## Funciones terminadas
 

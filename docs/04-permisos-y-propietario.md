@@ -2,7 +2,7 @@
 
 ## Ver permisos
 
-- Las columnas **Permisos** (por ejemplo `-rw-r--r--  0644`) y **Propietario** (`usuario:grupo`) aparecen en los dos paneles y en la vista plana.
+- Las columnas **Permisos** (por ejemplo `-rw-r--r--  0644`) y **Propietario** (`usuario:grupo`) aparecen en los dos paneles y con *Incluir subcarpetas*.
 - El panel **Propiedades** indica además **su acceso** (lectura, escritura, ejecución) a ese elemento.
 - El panel **Metadatos** muestra UID y GID numéricos.
 

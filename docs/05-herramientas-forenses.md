@@ -75,9 +75,9 @@ Botones: *Editar permisos…*, *Calcular hash…* y *Copiar al portapapeles*.
 - **Binarios**: vista hexadecimal de los primeros 4 KB, útil para revisar la firma real.
 - **Lista de exclusión**: los archivos que coinciden (de inicio `*.iso`, `*.e01`, `*.ex01`, `*.dd`, `*.vmdk`, `*.vdi`, `*.vhd`, `*.vhdx`) no se leen en el visor, en Metadatos ni en el hash automático, para no tocar imágenes forenses por accidente. Se configura en [Preferencias](09-preferencias.md).
 
-## Búsqueda, vista plana y comparación
+## Búsqueda, incluir subcarpetas y comparación
 
-Vea [Navegación y operaciones](03-navegacion-y-operaciones.md): búsqueda por nombre y contenido (Ctrl+F), vista plana (Ctrl+Shift+F) y comparar paneles (Ctrl+K).
+Vea [Navegación y operaciones](03-navegacion-y-operaciones.md): búsqueda por nombre y contenido (Ctrl+F), incluir subcarpetas (Ctrl+Shift+F) y comparar paneles (Ctrl+K).
 
 ## Panel protegido
 

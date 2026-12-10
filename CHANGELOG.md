@@ -5,6 +5,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ---
 
+## [1.10.1] — 2026-12-10
+
+### Corregido
+- **Vista plana congelaba el programa** en carpetas con muchos archivos (la lista se reordenaba completa con cada tanda de archivos). Ahora se llena poco a poco sin bloquear la ventana: 60 000 archivos tardan unos 3 segundos y la ventana sigue respondiendo. En carpetas enormes se muestran los primeros 200 000 archivos.
+
+### Cambiado
+- *Vista plana* ahora se llama **Incluir subcarpetas** y su botón tiene icono. La barra de estado dice *Buscando en subcarpetas…* mientras carga.
+
 ## [1.10] — 2026-12-10
 
 ### Agregado
