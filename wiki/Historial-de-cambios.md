@@ -10,7 +10,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Corregido
 - **Vista plana congelaba el programa** en carpetas con muchos archivos (la lista se reordenaba completa con cada tanda de archivos). Ahora se llena poco a poco sin bloquear la ventana: 60 000 archivos tardan unos 3 segundos y la ventana sigue respondiendo. En carpetas enormes se muestran los primeros 200 000 archivos.
 
+- Al elegir una opción en el diálogo **Unidad conectada**, a veces la unidad no se abría en ningún panel (sobre todo al volver a montarla en solo lectura). Ahora el programa espera a que esté montada y la abre en el panel configurado.
+
 ### Cambiado
+- En *Preferencias → Unidades externas* están juntas las dos opciones: **en qué panel abrir la unidad** (Panel 1 de forma predeterminada) y **si se pregunta qué hacer al conectarla** (activado de forma predeterminada).
 - *Vista plana* ahora se llama **Incluir subcarpetas** y su botón tiene icono. La barra de estado dice *Buscando en subcarpetas…* mientras carga.
 
 ## [1.10] — 2026-12-10

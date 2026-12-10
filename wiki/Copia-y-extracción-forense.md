@@ -23,7 +23,7 @@ Cuando conecta una memoria USB, un disco externo, un CD/DVD o una tarjeta, el pr
 Opciones del mismo diálogo:
 
 - **Registrar bitácora (log) de esta operación**, con la carpeta donde se guarda. Vea [Bitácoras](#bitácoras-logs).
-- **No volver a preguntar**: las próximas unidades se abren directamente en solo lectura. Se vuelve a activar en *Preferencias → Adquisición forense y bitácoras*.
+- **No volver a preguntar**: las próximas unidades se abren directamente en solo lectura. Se vuelve a activar en *Preferencias → Unidades externas → Preguntar qué hacer al conectar una unidad*. En la misma sección se elige en qué panel se abre (Panel 1 de forma predeterminada).
 - **Ignorar la unidad**: no la monta ni la abre.
 
 Si una unidad tiene varias particiones, el programa pregunta **una sola vez** por el dispositivo.

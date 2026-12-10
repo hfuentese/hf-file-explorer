@@ -595,7 +595,7 @@ class DeviceActionDialog(QDialog):
         row.addWidget(self.log_dir)
         row.addWidget(b)
         lay.addLayout(row)
-        self.never = QCheckBox(_("No volver a preguntar (abrir siempre en solo lectura)"))
+        self.never = QCheckBox(_("No volver a preguntar: abrir siempre en solo lectura (se cambia en Preferencias → Unidades externas)"))
         lay.addWidget(self.never)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         bb.button(QDialogButtonBox.Ok).setText(_("Continuar"))

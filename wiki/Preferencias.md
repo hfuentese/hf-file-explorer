@@ -16,7 +16,6 @@ También está en *Ver → 🌐 Idioma / Language*. Vea [Idiomas y traducciones]
 
 | Opción | Predeterminado | Efecto |
 |---|---|---|
-| Al conectar una unidad, preguntar: solo lectura, extracción o copia forense | **Activado** | Muestra el diálogo «Unidad conectada». Si se desactiva, las unidades se abren en solo lectura |
 | Registrar bitácora general de toda la actividad | Desactivado | Bitácora de toda la actividad del programa, sellada con SHA-256 al cerrarla |
 | Carpeta de bitácoras | `~/Documentos/Bitacoras_Forenses` | Dónde se guardan las bitácoras generales y las de cada unidad |
 
@@ -27,7 +26,8 @@ Vea [Copia forense, extracción forense, actas y bitácoras](Copia-y-extracción
 | Opción | Predeterminado | Efecto |
 |---|---|---|
 | Detectar unidades externas al conectarlas y abrirlas aquí | Activado | Vigila las unidades y las abre en una pestaña nueva |
-| Abrir en (pestaña nueva) | Panel 1 | Panel 1, Panel 2 o panel activo |
+| Abrir en (pestaña nueva) | **Panel 1** | En qué panel se abre la unidad al conectarla: Panel 1, Panel 2 o el panel activo |
+| Preguntar qué hacer al conectar una unidad | **Activado** | Muestra el diálogo «Unidad conectada» (solo lectura, extracción o copia forense). Si se desactiva, la unidad se abre directamente en solo lectura en el panel elegido |
 | Proteger la unidad como SOLO LECTURA | **Activado** | Bloquea en la aplicación cualquier escritura en la unidad |
 | Montar en solo lectura a nivel sistema | Desactivado | Monta con `ro`; ningún programa puede escribir |
 | Vigilar en segundo plano (iniciar con la sesión) | Desactivado | Inicio automático, ícono en la bandeja y apertura al conectar |

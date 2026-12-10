@@ -3507,6 +3507,10 @@ class PreferencesDialog(QDialog):
         self.usb_target = QComboBox()
         fill_combo(self.usb_target, USB_TARGETS, p["usb_target"])
         f5.addRow(_("Abrir en (pestaña nueva):"), self.usb_target)
+        self.usb_ask = WrapCheck(_("Preguntar qué hacer al conectar una unidad (solo lectura, extracción o copia forense)"))
+        self.usb_ask.setChecked(p["usb_ask"])
+        f5.addRow(self.usb_ask)
+        f5.addRow(self._hint(_("Si no pregunta, la unidad se abre directamente en solo lectura en el panel elegido arriba.")))
         self.usb_protect = WrapCheck(_("Proteger la unidad como SOLO LECTURA (predeterminado)"))
         self.usb_protect.setChecked(p["usb_protect"])
         f5.addRow(self.usb_protect)
@@ -3542,10 +3546,6 @@ class PreferencesDialog(QDialog):
 
         g7 = QGroupBox(_("Adquisición forense y bitácoras"))
         f7 = QFormLayout(g7)
-        self.usb_ask = WrapCheck(_("Al conectar una unidad, preguntar: solo lectura, extracción o copia forense"))
-        self.usb_ask.setChecked(p["usb_ask"])
-        f7.addRow(self.usb_ask)
-        self.usb_ask.setVisible(not IS_WINDOWS)
         self.log_general = WrapCheck(_("Registrar bitácora general de toda la actividad"))
         self.log_general.setChecked(p["log_general"])
         f7.addRow(self.log_general)
@@ -4933,6 +4933,8 @@ de Ubuntu.</p>
     def _mount_done(self, d, rc, out):
         if rc != 0 and "already mounted" not in out.lower() and "ya está montad" not in out.lower():
             self.notify(_("No se pudo montar en solo lectura"), f"{usb_label(d)}\n{out}", warn=True)
+        else:
+            QTimer.singleShot(500, lambda: self._ensure_open(d.get("disk") or d["path"]))
 
     def on_usb_mounted(self, d):
         if not self.prefs["usb_detect"]:
@@ -4959,7 +4961,33 @@ de Ubuntu.</p>
         self.remounting.discard(d["path"])
         self._open_usb(d)
 
+    def _ensure_open(self, disk, tries=12):
+        """Abre la unidad en cuanto esté montada, aunque se pierda el aviso de montaje
+        (por ejemplo, si se volvió a montar en solo lectura entre dos revisiones)."""
+        if self.disk_choice.get(disk) in ("ignorar", "copia") or disk in self.imaging_disks:
+            return
+        opened = False
+        for x in (read_usb_devices() or {}).values():
+            if (x.get("disk") or x["path"]) != disk or not x["mountpoint"] or x["path"] in self.remounting:
+                continue
+            mp = x["mountpoint"]
+            if any(t.path == mp for p in self.panes for t in p.tab_list()):
+                opened = True
+                continue
+            if self.prefs["usb_ro_mount"] and not mount_is_ro(mp):
+                continue                      # todavía se está volviendo a montar en solo lectura
+            if self.prefs["usb_protect"]:
+                self.protected_roots.add(mp)
+            self._open_usb(x)
+            opened = True
+        if not opened and tries > 0:
+            QTimer.singleShot(1000, lambda: self._ensure_open(disk, tries - 1))
+
     def _remount_done(self, d, rc, out):
+        if rc == 0:
+            self.remounting.discard(d["path"])
+            QTimer.singleShot(500, lambda: self._ensure_open(d.get("disk") or d["path"]))
+            return
         if rc != 0:
             self.remounting.discard(d["path"])
             self.notify(_("No se pudo montar en solo lectura"),
@@ -5046,6 +5074,7 @@ de Ubuntu.</p>
                 if (x.get("disk") or x["path"]) == disk and x["fstype"] not in UNMOUNTABLE_FS and shutil.which("udisksctl"):
                     self.statusBar().showMessage(_("Montando en solo lectura: {v}…").format(v=usb_label(x)))
                     self._run_cmd([["udisksctl", "mount", "-b", x["path"], "-o", "ro"]], x, self._mount_done)
+        QTimer.singleShot(1500, lambda: self._ensure_open(disk))
         if choice == "extraccion":
             QTimer.singleShot(1500, lambda: self.open_extraction(disk=disk))
 

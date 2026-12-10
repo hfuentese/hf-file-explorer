@@ -84,6 +84,25 @@ class PruebasInterfaz(unittest.TestCase):
         self.w.left.flat_btn.setChecked(False)
         self.assertFalse(self.w.left.tab().flat)
 
+    def test_unidad_se_abre_en_panel_configurado(self):
+        E = self.E
+        mp = os.path.join(self.home.name, "media", "USB")
+        os.makedirs(mp, exist_ok=True)
+        dev = {"path": "/dev/sdz1", "disk": "/dev/sdz", "label": "USB", "fstype": "vfat", "size": 1,
+               "mountpoint": mp, "model": "X", "kind": "Memoria USB"}
+        orig = (E.read_usb_devices, E.mount_is_ro)
+        E.read_usb_devices, E.mount_is_ro = (lambda: {"/dev/sdz1": dev}), (lambda m: True)
+        try:
+            self.w.prefs["usb_target"] = "Panel 2"
+            self.w.disk_choice["/dev/sdz"] = "lectura"
+            self.w._ensure_open("/dev/sdz")
+            self.assertTrue(any(t.path == mp for t in self.w.right.tab_list()))
+            self.assertIn(mp, self.w.protected_roots)
+        finally:
+            E.read_usb_devices, E.mount_is_ro = orig
+            self.w.protected_roots.discard(mp)
+            self.w.prefs["usb_target"] = "Panel 1"
+
     def test_panel_unidades(self):
         self.assertTrue(self.w.drives_dock.isVisible())
         self.w.drives_panel.refresh(force=True)
