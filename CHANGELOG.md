@@ -5,6 +5,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ---
 
+## [1.10.2] — 2026-12-11
+
+### Corregido
+- **Certificación Digital Hash** mostraba también los archivos de selecciones anteriores. Ahora la ventana muestra solo lo seleccionado en ese momento y sigue la selección: si quita un archivo de la selección, desaparece de la lista.
+- En Linux no se podía escribir en una memoria USB montada en solo lectura aunque se quitara la protección del programa.
+- **Botones de minimizar, maximizar y cerrar diminutos** en Ubuntu con Wayland: Qt 5 dibujaba su propia barra de título. Ahora la ventana usa la barra normal de Ubuntu, con sus botones de tamaño y estilo del sistema. (Si fija `QT_QPA_PLATFORM` usted mismo, se respeta.)
+- Los botones de los paneles (separar y cerrar) eran muy pequeños: ahora son más grandes, con iconos del color del tema, y el de cerrar se pone rojo al pasar el mouse. Doble clic en el título de un panel lo separa o lo vuelve a acoplar.
+- El candado de los paneles y el de la unidad son iconos más grandes; el candado cerrado es rojo.
+
+### Agregado
+- **Bloquear y desbloquear una unidad en vivo**: con el candado del panel, el botón del panel Unidades o el clic derecho. Al desbloquear se vuelve a montar en lectura/escritura; al bloquear, en solo lectura. Si intenta escribir en una unidad bloqueada, pregunta si quiere desbloquearla. Vea [Unidades externas](docs/07-unidades-externas-y-proteccion.md#bloquear-y-desbloquear-una-unidad-en-vivo).
+
 ## [1.10.1] — 2026-12-10
 
 ### Corregido

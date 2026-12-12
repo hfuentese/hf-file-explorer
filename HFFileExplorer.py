@@ -56,7 +56,7 @@ APP_WEB = "https://hectorfe.com"
 APP_EMAIL = "perito@hectorfe.com"
 APP_REPO = "https://github.com/hfuentese/hf-file-explorer"
 OPUS_THEMES_URL = "https://resource.dopus.com/c/themes/24"
-APP_VERSION = "1.10.1"
+APP_VERSION = "1.10.2"
 PERITO_DEFAULT = "M.C. Héctor Fuentes Estolano"
 CHUNK = 1024 * 1024
 ALGOS = ["md5", "sha1", "sha256"]
@@ -1471,7 +1471,9 @@ class FilePane(QFrame):
         self.lock_btn = QToolButton()
         self.lock_btn.setCheckable(True)
         self.lock_btn.setAutoRaise(True)
-        self.lock_btn.setText("🔓")
+        self.lock_btn.setIconSize(QSize(20, 20))
+        self.lock_btn.setFixedSize(30, 28)
+        self.lock_btn.setIcon(std_icon("lock-open"))
         self.lock_btn.setToolTip(_("Proteger este panel (solo lectura): bloquea cualquier operación que escriba en la carpeta mostrada"))
         self.lock_btn.toggled.connect(self._lock_clicked)
         nav.addWidget(self.lock_btn)
@@ -1613,18 +1615,23 @@ class FilePane(QFrame):
         return self.main.usb_root_for(self.tab().path) if self.tabs.count() else None
 
     def is_protected_view(self):
-        return self.locked or bool(self.usb_root())
+        if self.locked or self.usb_root():
+            return True
+        dev = self.main.usb_device_for(self.tab().path) if self.tabs.count() and hasattr(self.main, "usb") else None
+        return bool(dev) and mount_is_ro(dev["mountpoint"])
 
     def _lock_clicked(self, on):
+        dev = self.main.usb_device_for(self.tab().path) if self.tabs.count() else None
+        if dev:
+            # En una unidad externa el candado bloquea o desbloquea toda la unidad, en vivo
+            self.locked = False
+            self.main.usb_set_writable(dev, not on)
+            return
         if on:
             self.set_locked(True)
             return
         root = self.usb_root()
         if root:
-            if QMessageBox.question(self, APP_NAME,
-                                    _("Esta carpeta está en una unidad externa protegida (solo lectura):\n{root}\n\n¿Quitar la protección de toda la unidad?").format(root=root)) != QMessageBox.Yes:
-                self.refresh_lock()
-                return
             self.main.protected_roots.discard(root)
             self.main.audit(_("Quitó la protección de la unidad {root}").format(root=root), root)
         self.set_locked(False)
@@ -1641,10 +1648,15 @@ class FilePane(QFrame):
         self.lock_btn.blockSignals(True)
         self.lock_btn.setChecked(on)
         self.lock_btn.blockSignals(False)
-        self.lock_btn.setText("🔒" if on else "🔓")
-        root = self.usb_root()
-        self.lock_btn.setToolTip(_("Unidad externa protegida (solo lectura): {root}\nClic para quitar la protección").format(root=root) if root else
-                                 _("Proteger este panel (solo lectura): bloquea cualquier operación que escriba en la carpeta mostrada"))
+        self.lock_btn.setIcon(temas.icon("lock", "#d63031") if on else std_icon("lock-open"))
+        dev = self.main.usb_device_for(self.tab().path) if self.tabs.count() and hasattr(self.main, "usb") else None
+        if dev and on:
+            tip = _("Unidad externa BLOQUEADA (solo lectura): {root}\nClic para desbloquearla y poder escribir").format(root=dev["mountpoint"])
+        elif dev:
+            tip = _("Unidad externa DESBLOQUEADA (se puede escribir): {root}\nClic para bloquearla en solo lectura").format(root=dev["mountpoint"])
+        else:
+            tip = _("Proteger este panel (solo lectura): bloquea cualquier operación que escriba en la carpeta mostrada")
+        self.lock_btn.setToolTip(tip)
         self.update_status()
         self.main.update_active_style()
 
@@ -3660,7 +3672,17 @@ class DrivesWidget(QWidget):
         bar.setSpacing(2)
         self.info = QLabel()
         self.info.setStyleSheet("font-size: 11px;")
-        bar.addWidget(self.info, 1)
+        lay.addWidget(self.info)
+        self.lock_btn = QToolButton()
+        self.lock_btn.setIcon(std_icon("lock"))
+        self.lock_btn.setText(_("Bloquear"))
+        self.lock_btn.setIconSize(QSize(18, 18))
+        self.lock_btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.lock_btn.setAutoRaise(True)
+        self.lock_btn.setEnabled(False)
+        self.lock_btn.clicked.connect(self._toggle_lock)
+        bar.addWidget(self.lock_btn)
+        bar.addStretch(1)
         b = QToolButton()
         b.setIcon(std_icon("view-refresh"))
         b.setToolTip(_("Actualizar la lista de unidades"))
@@ -3677,6 +3699,7 @@ class DrivesWidget(QWidget):
         self.list.customContextMenuRequested.connect(self._menu)
         self.list.itemClicked.connect(self._clicked)
         self.list.itemActivated.connect(self._clicked)
+        self.list.currentItemChanged.connect(lambda *_a: self._update_lock_btn())
         lay.addWidget(self.list, 1)
         self.timer = QTimer(self)
         self.timer.setInterval(3000)
@@ -3709,14 +3732,14 @@ class DrivesWidget(QWidget):
             mp = d["mountpoint"]
             name = d.get("label") or d.get("model") or os.path.basename(d["path"])
             bits = [d.get("kind", _("Unidad externa")), human_size(d["size"]), d["fstype"]]
+            locked = None
             if not mp:
                 bits.append(_("sin montar"))
             else:
-                if mp in self.main.protected_roots:
-                    bits.append(_("protegida"))
-                if mount_is_ro(mp):
-                    bits.append(_("solo lectura"))
-            out.append({"kind": "usb", "label": name, "detail": " · ".join(bits), "path": mp, "dev": d,
+                locked = self.main.usb_is_locked(d)
+                bits.append(_("bloqueada") if locked else _("se puede escribir"))
+                name = ("🔒 " if locked else "🔓 ") + name
+            out.append({"kind": "usb", "label": name, "locked": locked, "detail": " · ".join(bits), "path": mp, "dev": d,
                         "tip": usb_label(d) + (f"\n{mp}" if mp else _("\nSin montar: clic para montarla en solo lectura")),
                         "warn": bool(mp) and mp not in self.main.protected_roots and not mount_is_ro(mp)})
         seen = {d["mountpoint"] for d in usb.values()}
@@ -3762,6 +3785,33 @@ class DrivesWidget(QWidget):
             self.list.setCurrentRow(cur)
         self.info.setText(_("Unidades externas: {n}").format(n=n_ext) if not IS_WINDOWS
                           else _("Unidades: {n}").format(n=len(ents)))
+        self._update_lock_btn()
+
+    def _current_usb(self):
+        it = self.list.currentItem()
+        e = it.data(Qt.UserRole) if it else None
+        return e if e and e["dev"] and e["path"] else None
+
+    def _update_lock_btn(self):
+        e = self._current_usb()
+        self.lock_btn.setEnabled(bool(e))
+        if not e:
+            self.lock_btn.setIcon(std_icon("lock"))
+            self.lock_btn.setText(_("Bloquear"))
+            self.lock_btn.setToolTip(_("Elija una unidad externa para bloquearla o desbloquearla"))
+        elif e["locked"]:
+            self.lock_btn.setIcon(std_icon("lock-open"))
+            self.lock_btn.setText(_("Desbloquear"))
+            self.lock_btn.setToolTip(_("Permitir escribir en la unidad (se puede volver a bloquear cuando quiera)"))
+        else:
+            self.lock_btn.setIcon(temas.icon("lock", "#d63031"))
+            self.lock_btn.setText(_("Bloquear"))
+            self.lock_btn.setToolTip(_("Bloquear la unidad en solo lectura"))
+
+    def _toggle_lock(self):
+        e = self._current_usb()
+        if e:
+            self.main.usb_set_writable(e["dev"], bool(e["locked"]))
 
     # --- acciones ---
     def _clicked(self, it):
@@ -4073,6 +4123,49 @@ class ThemeManager(QDialog):
             "El tema queda guardado en su lista de temas."))
 
 
+class DockTitle(QWidget):
+    """Barra de título de los paneles acoplables con botones grandes y fáciles de ver
+    (los de Qt son diminutos): soltar/acoplar y cerrar."""
+
+    def __init__(self, dock):
+        super().__init__(dock)
+        self.dock = dock
+        self.setObjectName("titulo_panel")
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(8, 3, 3, 3)
+        lay.setSpacing(2)
+        self.label = QLabel(dock.windowTitle())
+        f = self.label.font()
+        f.setBold(True)
+        self.label.setFont(f)
+        lay.addWidget(self.label, 1)
+        self.float_btn = QToolButton()
+        self.float_btn.setIcon(std_icon("window-float"))
+        self.float_btn.setToolTip(_("Separar o volver a acoplar este panel"))
+        self.float_btn.clicked.connect(lambda: dock.setFloating(not dock.isFloating()))
+        self.close_btn = QToolButton()
+        self.close_btn.setObjectName("cerrar_panel")
+        self.close_btn.setIcon(std_icon("window-close"))
+        self.close_btn.setToolTip(_("Cerrar este panel (se vuelve a mostrar en Ver → Paneles)"))
+        self.close_btn.clicked.connect(dock.close)
+        for b in (self.float_btn, self.close_btn):
+            b.setIconSize(QSize(18, 18))
+            b.setFixedSize(28, 26)
+            b.setAutoRaise(True)
+            lay.addWidget(b)
+        dock.windowTitleChanged.connect(self.label.setText)
+        dock.featuresChanged.connect(self._features)
+        self._features(dock.features())
+
+    def _features(self, f):
+        self.float_btn.setVisible(bool(f & QDockWidget.DockWidgetFloatable))
+        self.close_btn.setVisible(bool(f & QDockWidget.DockWidgetClosable))
+
+    def mouseDoubleClickEvent(self, e):
+        if self.dock.features() & QDockWidget.DockWidgetFloatable:
+            self.dock.setFloating(not self.dock.isFloating())
+
+
 class MainWindow(QMainWindow):
     _default_style = "Fusion"
     favoritesChanged = pyqtSignal()
@@ -4103,6 +4196,7 @@ class MainWindow(QMainWindow):
         self.dialogs = []
         self.protected_roots = set()
         self.remounting = set()
+        self.live_mode = {}          # partición -> "rw" | "ro": lo que el usuario eligió con Bloquear/Desbloquear
         self.awaiting = {}           # disco -> [eventos de montaje pendientes mientras se pregunta]
         self.disk_choice = {}        # disco -> "lectura" | "extraccion" | "copia" | "ignorar"
         self.imaging_disks = set()
@@ -4180,6 +4274,8 @@ class MainWindow(QMainWindow):
         self.drives_dock.setWidget(self.drives_panel)
         self.drives_dock.visibilityChanged.connect(lambda v: v and self.drives_panel.refresh(force=True))
         self.all_docks = [self.drives_dock, self.fav_dock, self.tree_dock, self.left_dock, self.right_dock] + self.tool_docks
+        for dk in self.all_docks:
+            dk.setTitleBarWidget(DockTitle(dk))
         for d in self.all_docks:
             d.setAllowedAreas(Qt.AllDockWidgetAreas)
         self._sel_timer = QTimer(self)
@@ -4651,6 +4747,9 @@ class MainWindow(QMainWindow):
             self.meta_panel.show_path(focus)
         if self.hash_dock.isVisible():
             self.hash_panel.show_path(focus)
+        w = getattr(self, "cdh_window", None)
+        if w is not None and w.isVisible() and getattr(self, "cdh_follow", False):
+            w.sync_paths(sel, subfolders=w.opts.dragdrop_subfolders)
 
     def preview_excluded(self, p):
         name = os.path.basename(p).lower()
@@ -4737,6 +4836,87 @@ class MainWindow(QMainWindow):
     def toggle_lock(self):
         self.active._lock_clicked(not self.active.is_protected_view())
         self.set_active(self.active)
+
+    def usb_device_for(self, path):
+        """Partición externa (USB, disco, tarjeta) montada que contiene path, o None."""
+        if IS_WINDOWS or not path:
+            return None
+        devs = self.usb.known if self.usb.timer.isActive() else (read_usb_devices() or {})
+        best = None
+        for d in devs.values():
+            mp = d.get("mountpoint")
+            if mp and is_under(path, mp) and (best is None or len(mp) > len(best["mountpoint"])):
+                best = d
+        return best
+
+    def usb_is_locked(self, d):
+        mp = d.get("mountpoint")
+        return bool(mp) and (mp in self.protected_roots or mount_is_ro(mp))
+
+    def usb_set_writable(self, d, writable):
+        """Desbloquea (permite escribir) o bloquea (solo lectura) una unidad externa en vivo.
+        Quita o pone la protección del programa y, si hace falta, vuelve a montar la unidad
+        en lectura/escritura o en solo lectura a nivel sistema."""
+        mp = d.get("mountpoint")
+        if not mp:
+            return
+        self.live_mode[d["path"]] = "rw" if writable else "ro"
+        if writable:
+            self.protected_roots.discard(mp)
+        else:
+            self.protected_roots.add(mp)
+        for p in self.panes:
+            if p.tabs.count() and is_under(p.tab().path, mp):
+                p.locked = False
+        self.audit((_("Desbloqueó la unidad (escritura permitida): {v}") if writable
+                    else _("Bloqueó la unidad (solo lectura): {v}")).format(v=usb_label(d)), mp)
+        need_remount = (writable and mount_is_ro(mp)) or (not writable and not mount_is_ro(mp))
+        if need_remount and shutil.which("udisksctl") and d["fstype"] not in UNMOUNTABLE_FS:
+            self.remounting.add(d["path"])
+            self.statusBar().showMessage((_("Desbloqueando {v}…") if writable else _("Bloqueando {v}…")).format(v=usb_label(d)))
+            opt = "rw" if writable else "ro"
+            self._run_cmd([["udisksctl", "unmount", "-b", d["path"]],
+                           ["udisksctl", "mount", "-b", d["path"], "-o", opt]], d,
+                          lambda dd, rc, out, mp=mp, w=writable: self._live_done(dd, rc, out, mp, w))
+        else:
+            self._live_finish(d, mp, writable)
+
+    def _live_done(self, d, rc, out, old_mp, writable):
+        self.remounting.discard(d["path"])
+        cur = (read_usb_devices() or {}).get(d["path"]) or d
+        mp = cur.get("mountpoint") or old_mp
+        if rc != 0:
+            if writable:
+                QMessageBox.warning(self, APP_NAME, _(
+                    "No se pudo volver a montar la unidad para escribir:\n{out}\n\n"
+                    "Cierre los archivos abiertos de la unidad (otros programas o terminales) y vuelva a intentarlo.").format(out=out))
+                if mount_is_ro(mp):
+                    self.live_mode[d["path"]] = "ro"
+                    self.protected_roots.add(mp)
+            else:
+                self.notify(_("Unidad bloqueada"), _("{v}\nNo se pudo volver a montar en solo lectura ({out}); "
+                                                     "queda bloqueada por el programa.").format(v=usb_label(d), out=out), warn=True)
+        if mp != old_mp:
+            if old_mp in self.protected_roots:
+                self.protected_roots.discard(old_mp)
+                self.protected_roots.add(mp)
+        self._live_finish(cur, mp, writable, old_mp)
+
+    def _live_finish(self, d, mp, writable, old_mp=None):
+        old_mp = old_mp or mp
+        for p in self.panes:
+            for t in p.tab_list():
+                if is_under(t.path, old_mp):
+                    new = mp + t.path[len(old_mp):]
+                    t.navigate(new if os.path.isdir(new) else mp, record=False)
+        self.refresh_locks()
+        if hasattr(self, "drives_panel"):
+            self.drives_panel.refresh(force=True)
+        ok = not self.usb_is_locked(dict(d, mountpoint=mp))
+        if writable and ok:
+            self.statusBar().showMessage(_("🔓 Unidad desbloqueada: ya puede escribir en {v}").format(v=usb_label(d)), 8000)
+        elif not writable:
+            self.statusBar().showMessage(_("🔒 Unidad bloqueada (solo lectura): {v}").format(v=usb_label(d)), 8000)
 
     def usb_root_for(self, path):
         for r in self.protected_roots:
@@ -4947,6 +5127,15 @@ de Ubuntu.</p>
             return
         mp = d["mountpoint"]
         self.audit(_("Unidad montada en {mp} ({v}): {v2}").format(mp=mp, v=_('solo lectura') if mount_is_ro(mp) else 'lectura/escritura', v2=usb_label(d)))
+        live = self.live_mode.get(d["path"])
+        if live:
+            # El usuario la bloqueó o desbloqueó a mano: se respeta su elección
+            if live == "rw":
+                self.protected_roots.discard(mp)
+            else:
+                self.protected_roots.add(mp)
+            self.refresh_locks()
+            return
         if self.prefs["usb_protect"]:
             self.protected_roots.add(mp)
             self.refresh_locks()
@@ -5157,6 +5346,8 @@ de Ubuntu.</p>
             self.notify(_("Bitácora cerrada"), _("{path}\nSHA-256: {h}").format(path=lg.path, h=h))
         self.disk_choice.pop(disk, None)
         self.awaiting.pop(disk, None)
+        for k in [k for k in self.live_mode if k == d["path"] or k.startswith(disk)]:
+            self.live_mode.pop(k, None)
 
     def on_usb_removed(self, d):
         mp = d["mountpoint"]
@@ -5249,6 +5440,19 @@ de Ubuntu.</p>
 
     def guard(self, *paths):
         for path in paths:
+            dev = self.usb_device_for(path) if path else None
+            if dev and self.usb_is_locked(dev):
+                r = QMessageBox.question(self, APP_NAME, _(
+                    "La unidad está BLOQUEADA (solo lectura):\n{v}\n\n¿Desbloquearla para poder escribir?\n"
+                    "Puede volver a bloquearla cuando quiera con el candado 🔒.").format(v=usb_label(dev)))
+                if r != QMessageBox.Yes:
+                    return False
+                remount = mount_is_ro(dev["mountpoint"])
+                self.usb_set_writable(dev, True)
+                if remount:
+                    QMessageBox.information(self, APP_NAME, _("Desbloqueando la unidad… En unos segundos vuelva a intentar la operación."))
+                    return False
+                continue
             if path and self.protected(path):
                 QMessageBox.warning(self, APP_NAME,
                                     _("Operación bloqueada: la ubicación está protegida (solo lectura).\n\n{path}\n\nDesprotéjalo con el candado o Ctrl+Shift+L si realmente desea modificarla.").format(path=path))
@@ -5562,15 +5766,21 @@ de Ubuntu.</p>
         d.exec_()
 
     def hash_selected(self):
-        self.open_cdh(self.sel())
+        self.open_cdh(self.sel(), follow=True)
 
-    def open_cdh(self, paths=None):
+    def open_cdh(self, paths=None, follow=False):
         """Abre Certificación Digital Hash (integrada) y le agrega los archivos/carpetas indicados."""
         from certificacion_hash import CertificacionHashWindow
         w = getattr(self, "cdh_window", None)
         if w is None:
             w = self.cdh_window = CertificacionHashWindow(self)
-        if paths:
+        self.cdh_follow = follow
+        if follow:
+            # La ventana muestra solo lo seleccionado en este momento y sigue la selección
+            if paths:
+                self.audit(_("Certificación Digital Hash de {n} elemento(s): ").format(n=len(paths)) + "; ".join(paths[:10]), paths[0])
+            w.sync_paths(paths or [], subfolders=w.opts.dragdrop_subfolders)
+        elif paths:
             self.audit(_("Certificación Digital Hash de {n} elemento(s): ").format(n=len(paths)) + "; ".join(paths[:10]), paths[0])
             w.add_paths(paths, subfolders=w.opts.dragdrop_subfolders)
         w.show()
@@ -5753,12 +5963,10 @@ de Ubuntu.</p>
         mp = d["mountpoint"]
         if mp:
             sub.addAction(_("Abrir  {mp}").format(mp=mp)).triggered.connect(lambda _, p=mp: (self.show_window(), self.active.tab().navigate(p)))
-            if mp in self.protected_roots:
-                sub.addAction(_("Quitar protección de la unidad")).triggered.connect(
-                    lambda _, p=mp: (self.protected_roots.discard(p), self.refresh_locks()))
+            if self.usb_is_locked(d):
+                sub.addAction(_("🔓 Desbloquear: permitir escribir")).triggered.connect(lambda _, d=d: self.usb_set_writable(d, True))
             else:
-                sub.addAction(_("Proteger la unidad (solo lectura)")).triggered.connect(
-                    lambda _, p=mp: (self.protected_roots.add(p), self.refresh_locks()))
+                sub.addAction(_("🔒 Bloquear: solo lectura")).triggered.connect(lambda _, d=d: self.usb_set_writable(d, False))
             sub.addSeparator()
             sub.addAction(_("Extracción forense de archivos…")).triggered.connect(
                 lambda _, d=d: self.open_extraction(disk=d.get("disk") or d["path"], source=d["mountpoint"]))
@@ -5866,6 +6074,8 @@ de Ubuntu.</p>
         self.dark = t["dark"]
         c = t["colors"]
         qss = temas.stylesheet(t, indicator_dir())
+        qss += (f"QWidget#titulo_panel {{ background: {temas.mix(c['window'], c['header_bg'], 0.6)}; }}\n"
+                "QToolButton#cerrar_panel:hover { background: #c0392b; border-color: #c0392b; }\n")
         qss += (f"QTreeView#arbol_carpetas {{ background: {c['tree_bg']}; color: {c['tree_text']}; }}\n"
                 f"QListWidget#lista_unidades, QListWidget#lista_favoritos {{ background: {c['tree_bg']}; "
                 f"color: {c['tree_text']}; }}\n")
@@ -6152,8 +6362,20 @@ def _unhandled(tipo, valor, tb):
         pass
 
 
+def use_system_title_bar():
+    """En Ubuntu con Wayland, Qt 5 dibuja su propia barra de título con botones diminutos
+    (minimizar, maximizar, cerrar). Se usa XWayland para que GNOME ponga su barra normal,
+    con botones de tamaño y estilo del sistema. Si el usuario fijó QT_QPA_PLATFORM, se respeta."""
+    if IS_WINDOWS or sys.platform == "darwin" or os.environ.get("QT_QPA_PLATFORM"):
+        return
+    wayland = os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland" or os.environ.get("WAYLAND_DISPLAY")
+    if wayland and os.environ.get("DISPLAY"):
+        os.environ["QT_QPA_PLATFORM"] = "xcb"
+
+
 def main():
     sys.excepthook = _unhandled
+    use_system_title_bar()
     if IS_WINDOWS:     # icono propio en la barra de tareas de Windows
         try:
             import ctypes

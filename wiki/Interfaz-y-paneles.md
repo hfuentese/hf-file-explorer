@@ -9,6 +9,7 @@
 | **Barra de menús** | Archivo, Editar, Operaciones, Herramientas forenses, Ver, Favoritos, Unidades y Ayuda |
 | **Barra de herramientas** | Accesos rápidos: pestaña, carpeta, copiar, mover, papelera, permisos, propiedades, Certificación Digital Hash, buscar, terminal, actualizar y el escudo 🛡 de protección |
 | **Panel 1 y Panel 2** | Los dos paneles de archivos, cada uno con sus pestañas |
+| *(barra de título de cada panel)* | Botón para separarlo en una ventana o volver a acoplarlo, y ✕ para cerrarlo (se vuelve a mostrar en *Ver → Paneles*). Doble clic en el título también lo separa o acopla |
 | **Unidades** | Discos, memorias USB, CD/DVD y tarjetas conectados; clic para abrirlos (vea [Unidades externas](Unidades-externas-y-protección#panel-unidades-acceso-rápido)) |
 | **Favoritos** | Carpetas marcadas con ♥ |
 | **Carpetas** | Árbol de todo el sistema de archivos |

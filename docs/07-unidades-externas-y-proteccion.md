@@ -64,9 +64,22 @@ Al pasar el mouse explica el estado. Al hacer clic abre su menú:
 | ¿Cómo funciona y cómo desactivarla? | Ayuda |
 | Preferencias de unidades… | Abre Preferencias |
 
+## Bloquear y desbloquear una unidad en vivo
+
+Una unidad externa se puede **desbloquear para escribir** y **volver a bloquear** cuando quiera, sin desconectarla:
+
+- **Candado del panel** 🔒/🔓 (junto a la ruta) cuando el panel muestra la unidad: un clic la desbloquea, otro clic la bloquea. Sin preguntas.
+- **Panel Unidades**: elija la unidad y pulse **🔓 Desbloquear** o **🔒 Bloquear**. Cada unidad muestra si está *bloqueada* o *se puede escribir*.
+- **Clic derecho** en la unidad (panel Unidades o menú Unidades): *🔓 Desbloquear: permitir escribir* o *🔒 Bloquear: solo lectura*.
+- Si intenta copiar, mover, borrar o renombrar en una unidad bloqueada, el programa **pregunta si quiere desbloquearla**.
+
+Al desbloquear, el programa quita su protección y, si la unidad estaba montada en solo lectura a nivel sistema, la **vuelve a montar en lectura/escritura** (tarda unos segundos). Al bloquear hace lo contrario: la protege y la vuelve a montar en solo lectura. Las pestañas abiertas en la unidad se conservan. Lo elegido se respeta hasta que la desconecte, y cada cambio queda en la bitácora.
+
+> Si no se puede volver a montar, normalmente es porque hay un archivo de la unidad abierto en otro programa o terminal: ciérrelo e inténtelo de nuevo.
+
 ## Cómo desactivar la protección
 
-- **Una sola unidad**: clic en el **candado 🔒** del panel (pide confirmación), o *Unidades → (unidad) → Quitar protección de la unidad*.
+- **Una sola unidad**: clic en el **candado 🔒** del panel o *🔓 Desbloquear* en el panel Unidades (vea arriba).
 - **Todas las unidades conectadas**: escudo 🛡 → *Quitar la protección de todas las unidades conectadas…*
 - **Las próximas unidades**: escudo 🛡 → desmarque *Proteger automáticamente al conectar*, o *Preferencias → Unidades externas*.
 
@@ -96,7 +109,7 @@ En la barra de herramientas, el botón **Unidades** despliega la misma lista com
 
 Para cada unidad externa conectada:
 
-- **Montada**: Abrir, Proteger / Quitar protección, Desmontar, Expulsar (desmontar y apagar).
+- **Montada**: Abrir, 🔒 Bloquear / 🔓 Desbloquear, Desmontar, Expulsar (desmontar y apagar).
 - **Sin montar**: Montar en solo lectura.
 - Las unidades cifradas (LUKS, BitLocker) o especiales se indican, pero no se montan desde aquí.
 

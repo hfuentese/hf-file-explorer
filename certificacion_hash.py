@@ -775,6 +775,26 @@ class CertificacionHashWindow(QMainWindow):
                 recs.append(core.FileRecord(p, **kw))
         self._add_records(recs)
 
+    def sync_paths(self, paths, subfolders=True):
+        """Deja en la lista solo los archivos seleccionados ahora en el explorador.
+        Quita los que ya no están seleccionados y agrega los nuevos; los que siguen
+        seleccionados conservan su hash (no se recalculan). Los archivos agregados a mano
+        en esta ventana no se tocan."""
+        wanted = []
+        for p in paths:
+            if os.path.isdir(p):
+                wanted += list(core.iter_folder(p, subfolders))
+            elif os.path.exists(p):
+                wanted.append(p)
+        want = set(wanted)
+        sel = getattr(self, "from_selection", set())
+        gone = [r for r in self.model.records if r.path in sel and r.path not in want]
+        if gone:
+            self._remove(gone)
+        self.from_selection = want
+        new = [p for p in wanted if p not in self.paths]
+        self._add_records([core.FileRecord(p) for p in dict.fromkeys(new)])
+
     def _add_records(self, recs):
         new = []
         for r in recs:
@@ -878,6 +898,7 @@ class CertificacionHashWindow(QMainWindow):
             self.batch_total = self.batch_done = 0
         self.by_id.clear()
         self.paths.clear()
+        self.from_selection = set()
         self.model.clear()
         self._update_status()
 

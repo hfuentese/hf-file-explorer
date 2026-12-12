@@ -103,6 +103,49 @@ class PruebasInterfaz(unittest.TestCase):
             self.w.protected_roots.discard(mp)
             self.w.prefs["usb_target"] = "Panel 1"
 
+    def test_bloquear_desbloquear_usb_en_vivo(self):
+        E = self.E
+        mp = os.path.join(self.home.name, "media", "MEMO")
+        os.makedirs(mp, exist_ok=True)
+        dev = {"path": "/dev/sdy1", "disk": "/dev/sdy", "label": "MEMO", "fstype": "vfat", "size": 1,
+               "mountpoint": mp, "model": "X", "kind": "Memoria USB"}
+        ro = {"v": True}
+        cmds = []
+        orig = (E.read_usb_devices, E.mount_is_ro, self.w._run_cmd, E.shutil.which)
+        E.shutil.which = lambda c: "/usr/bin/" + c
+        E.read_usb_devices = lambda: {"/dev/sdy1": dev}
+        E.mount_is_ro = lambda m: ro["v"] if m == mp else False
+        known = self.w.usb.known
+        self.w.usb.known = {"/dev/sdy1": dev}
+
+        def fake_run(c, tag, cb):
+            cmds.append(c)
+            ro["v"] = c[-1][-1] == "ro"
+            cb(tag, 0, "")
+        self.w._run_cmd = fake_run
+        try:
+            self.w.protected_roots.add(mp)
+            self.w.left.tab().navigate(mp)
+            esperar(100)
+            self.assertTrue(self.w.left.is_protected_view())
+            self.w.left._lock_clicked(False)             # candado: desbloquear
+            self.assertNotIn(mp, self.w.protected_roots)
+            self.assertFalse(ro["v"])                     # se volvió a montar para escribir
+            self.assertEqual(cmds[-1][-1][-1], "rw")
+            self.assertFalse(self.w.left.is_protected_view())
+            self.w.left._lock_clicked(True)              # candado: bloquear
+            self.assertIn(mp, self.w.protected_roots)
+            self.assertTrue(ro["v"])
+            self.assertTrue(self.w.left.is_protected_view())
+        finally:
+            E.read_usb_devices, E.mount_is_ro = orig[0], orig[1]
+            self.w._run_cmd = orig[2]
+            E.shutil.which = orig[3]
+            self.w.usb.known = known
+            self.w.protected_roots.discard(mp)
+            self.w.live_mode.clear()
+            self.w.left.tab().navigate(self.home.name)
+
     def test_panel_unidades(self):
         self.assertTrue(self.w.drives_dock.isVisible())
         self.w.drives_panel.refresh(force=True)
