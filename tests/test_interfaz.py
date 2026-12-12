@@ -103,6 +103,7 @@ class PruebasInterfaz(unittest.TestCase):
             self.w.protected_roots.discard(mp)
             self.w.prefs["usb_target"] = "Panel 1"
 
+    @unittest.skipIf(sys.platform == "win32", "el bloqueo en vivo de unidades es solo de Linux por ahora")
     def test_bloquear_desbloquear_usb_en_vivo(self):
         E = self.E
         mp = os.path.join(self.home.name, "media", "MEMO")
