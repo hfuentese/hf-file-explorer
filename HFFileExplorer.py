@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PyQt5.QtCore import (Qt, QObject, QDir, QThread, pyqtSignal, QSettings, QUrl, QMimeData,
                           QSize, QTimer, QFileInfo, QItemSelection, QItemSelectionModel, QMimeDatabase,
-                          QStorageInfo)
+                          QStorageInfo, QPointF, QRectF)
 from PyQt5.QtGui import (QPainter, QPainterPath, QPen, QIcon, QKeySequence, QPalette, QColor, QDesktopServices, QPixmap,
                          QImageReader, QStandardItemModel, QStandardItem, QFontDatabase)
 from PyQt5.QtWidgets import (
@@ -44,7 +44,7 @@ from PyQt5.QtWidgets import (
     QFormLayout, QTreeView, QFileSystemModel, QTabWidget, QLineEdit, QToolButton,
     QPushButton, QLabel, QAction, QActionGroup, QMenu, QMessageBox, QInputDialog, QDialog,
     QDialogButtonBox, QCheckBox, QComboBox, QSpinBox, QTableWidget, QTableWidgetItem,
-    QHeaderView, QAbstractItemView, QProgressDialog, QFileDialog, QDockWidget,
+    QHeaderView, QAbstractItemView, QProgressBar, QTreeWidget, QTreeWidgetItem, QFileDialog, QDockWidget,
     QStackedWidget, QPlainTextEdit, QCompleter, QStyle, QToolBar, QStyleFactory,
     QGroupBox, QListWidget, QListWidgetItem, QSizePolicy, QStyledItemDelegate, QStyleOptionViewItem)
 
@@ -56,9 +56,10 @@ APP_WEB = "https://hectorfe.com"
 APP_EMAIL = "perito@hectorfe.com"
 APP_REPO = "https://github.com/hfuentese/hf-file-explorer"
 OPUS_THEMES_URL = "https://resource.dopus.com/c/themes/24"
-APP_VERSION = "1.10.2"
+APP_VERSION = "1.10.3"
 PERITO_DEFAULT = "M.C. Héctor Fuentes Estolano"
 CHUNK = 1024 * 1024
+COPY_CHUNK = 4 * 1024 * 1024
 ALGOS = ["md5", "sha1", "sha256"]
 DEFAULT_PREFS = {
     "expandable": False, "expand_indent": 18, "row_spacing": "Normal", "bold_links": True,
@@ -403,6 +404,9 @@ def is_under(path, root):
 class FileOpWorker(QThread):
     progress = pyqtSignal(int, str)
     completed = pyqtSignal(list, list)  # errores, filas de verificación
+    planned = pyqtSignal(list)          # [(ruta, tamaño)] de los archivos a copiar o mover
+    file_state = pyqtSignal(str, str)   # ruta, "copiando" | "listo" | "error" | "omitido"
+    PLAN_LIMIT = 20000
 
     def __init__(self, op, sources, dest=None, policy="rename", verify=False):
         super().__init__()
@@ -412,6 +416,11 @@ class FileOpWorker(QThread):
         self.errors, self.verify_rows = [], []
         self.total, self.done_bytes = 1, 0
         self._last = 0.0
+        # Estado que la ventana de progreso lee cada medio segundo
+        self.files_total, self.file_no = 0, 0
+        self.cur, self.cur_size, self.cur_done = "", 0, 0
+        self.last_activity = time.monotonic()
+        self.started = time.monotonic()
 
     def cancel(self):
         self._cancel = True
@@ -425,7 +434,27 @@ class FileOpWorker(QThread):
     def run(self):
         try:
             if self.op in ("copy", "move"):
-                self.total = max(1, sum(tree_size(s)[0] for s in self.sources))
+                plan = []
+                for s0 in self.sources:
+                    s0 = s0.rstrip(os.sep) or os.sep
+                    if os.path.isdir(s0) and not os.path.islink(s0):
+                        for root, dn, fn in os.walk(s0, followlinks=False):
+                            dn.sort(key=str.lower)
+                            for f in sorted(fn, key=str.lower):
+                                p = os.path.join(root, f)
+                                try:
+                                    plan.append((p, os.lstat(p).st_size))
+                                except OSError:
+                                    pass
+                    else:
+                        try:
+                            plan.append((s0, os.lstat(s0).st_size))
+                        except OSError:
+                            pass
+                self.total = max(1, sum(x[1] for x in plan))
+                self.files_total = len(plan)
+                self.planned.emit(plan[:self.PLAN_LIMIT])
+                self.started = self.last_activity = time.monotonic()
                 for s in self.sources:
                     if self._cancel:
                         break
@@ -436,6 +465,7 @@ class FileOpWorker(QThread):
                     if self._cancel:
                         break
                     self.done_bytes = i
+                    self.cur_item = s
                     self._emit(s)
                     err = plat.move_to_trash(s)
                     if err is None:
@@ -449,6 +479,7 @@ class FileOpWorker(QThread):
                     if self._cancel:
                         break
                     self.done_bytes = i
+                    self.cur_item = s
                     self._emit(s)
                     self._remove(s)
         except Exception as e:  # noqa
@@ -467,6 +498,8 @@ class FileOpWorker(QThread):
             dst = os.path.join(self.dest, unique_name(self.dest, name, is_dir))
         elif os.path.lexists(dst):
             if self.policy == "skip":
+                self.file_state.emit(s, "omitido")
+                self.done_bytes += tree_size(s)[0]
                 return
             if self.policy == "rename":
                 dst = os.path.join(self.dest, unique_name(self.dest, name, is_dir))
@@ -478,6 +511,7 @@ class FileOpWorker(QThread):
                 if os.lstat(s).st_dev == os.stat(self.dest).st_dev:
                     size = tree_size(s)[0]
                     os.rename(s, dst)
+                    self.file_state.emit(s, "listo")
                     self.done_bytes += size
                     self._emit(s)
                     return
@@ -519,19 +553,40 @@ class FileOpWorker(QThread):
     def _copy_file(self, s, d, st):
         if os.path.isdir(d) and not os.path.islink(d):
             self.errors.append(_("Ya existe una carpeta con ese nombre: {d}").format(d=d))
+            self.file_state.emit(s, "error")
             return False
+        try:
+            ok = self._copy_file_data(s, d, st)
+        except OSError:
+            self.file_state.emit(s, "error")
+            raise
+        self.file_state.emit(s, "listo" if ok else ("cancelado" if self._cancel else "error"))
+        return ok
+
+    def _copy_file_data(self, s, d, st):
         h = hashlib.sha256() if self.verify else None
+        self.file_no += 1
+        self.cur, self.cur_size, self.cur_done = s, st.st_size, 0
+        self.last_activity = time.monotonic()
+        self.file_state.emit(s, "copiando")
         with open_noatime(s) as fi, open(d, "wb") as fo:
+            if hasattr(os, "posix_fadvise"):
+                try:
+                    os.posix_fadvise(fi.fileno(), 0, 0, os.POSIX_FADV_SEQUENTIAL)
+                except OSError:
+                    pass
             while True:
                 if self._cancel:
                     break
-                b = fi.read(CHUNK)
+                b = fi.read(COPY_CHUNK)
                 if not b:
                     break
                 fo.write(b)
                 if h:
                     h.update(b)
                 self.done_bytes += len(b)
+                self.cur_done += len(b)
+                self.last_activity = time.monotonic()
                 self._emit(s)
         if self._cancel:
             try:
@@ -4123,6 +4178,271 @@ class ThemeManager(QDialog):
             "El tema queda guardado en su lista de temas."))
 
 
+class SpeedGraph(QWidget):
+    """Gráfica de la velocidad de copia: el fondo se va llenando con el avance total
+    y la línea muestra los MB/s de cada momento (como en el Explorador de Windows)."""
+
+    def __init__(self):
+        super().__init__()
+        self.samples = []      # (fracción del total, bytes/s)
+        self.frac = 0.0
+        self.setMinimumHeight(110)
+
+    def add(self, frac, speed):
+        self.frac = max(0.0, min(1.0, frac))
+        self.samples.append((self.frac, max(0.0, speed)))
+        self.update()
+
+    def paintEvent(self, e):
+        c = CURRENT_THEME["colors"]
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        w, h = self.width() - 1, self.height() - 1
+        p.fillRect(0, 0, w + 1, h + 1, QColor(c["base"]))
+        acc = QColor(c["accent"])
+        done = QColor(acc)
+        done.setAlpha(45)
+        p.fillRect(0, 0, int(w * self.frac), h + 1, done)
+        grid = QColor(c["border"])
+        grid.setAlpha(90)
+        p.setPen(grid)
+        for i in range(1, 4):
+            p.drawLine(0, int(h * i / 4), w, int(h * i / 4))
+        if self.samples:
+            top = max(s for _f, s in self.samples) * 1.15 or 1
+            path = QPainterPath()
+            path.moveTo(0, h)
+            for f, s in self.samples:
+                path.lineTo(w * f, h - (h - 4) * s / top)
+            path.lineTo(w * self.samples[-1][0], h)
+            path.closeSubpath()
+            fill = QColor(acc)
+            fill.setAlpha(110)
+            p.fillPath(path, fill)
+            pen = QPen(acc)
+            pen.setWidthF(1.8)
+            p.setPen(pen)
+            pts = [(w * f, h - (h - 4) * s / top) for f, s in self.samples]
+            for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+                p.drawLine(QPointF(x1, y1), QPointF(x2, y2))
+            p.setPen(QColor(c["file_text"]))
+            f = p.font()
+            f.setBold(True)
+            p.setFont(f)
+            p.drawText(QRectF(6, 4, w - 12, 20), Qt.AlignRight | Qt.AlignTop,
+                       _("Velocidad: {v}/s").format(v=human_size(self.samples[-1][1])))
+        p.setPen(QColor(c["border"]))
+        p.drawRect(0, 0, w, h)
+        p.end()
+
+
+class OpProgressDialog(QDialog):
+    """Ventana de progreso de copiar, mover, papelera y eliminar: gráfica de velocidad,
+    avance total y del archivo, tiempo restante, aviso si la unidad no responde y la
+    lista de archivos con su estado."""
+
+    STATES = {"pendiente": ("", N_("Pendiente")), "copiando": ("▶", N_("Copiando…")), "listo": ("✓", N_("Listo")),
+              "error": ("✗", N_("Error")), "omitido": ("–", N_("Omitido (ya existía)")), "cancelado": ("✗", N_("Cancelado"))}
+
+    def __init__(self, parent, worker, op, title, dest):
+        super().__init__(parent)
+        self.w, self.op = worker, op
+        self.setWindowTitle(APP_NAME)
+        self.setWindowModality(Qt.WindowModal)
+        self.setMinimumWidth(680)
+        lay = QVBoxLayout(self)
+        head = QLabel(f"<b>{html.escape(title)}</b>" + (f"<br>→ {html.escape(dest)}" if dest else ""))
+        head.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        head.setWordWrap(True)
+        lay.addWidget(head)
+        self.graph = SpeedGraph()
+        lay.addWidget(self.graph)
+        self.total_bar = QProgressBar()
+        self.total_bar.setRange(0, 1000)
+        self.total_bar.setFormat("%p %")
+        lay.addWidget(self.total_bar)
+        self.info = QLabel(" ")
+        self.info.setWordWrap(True)
+        lay.addWidget(self.info)
+        self.file_lbl = QLabel(" ")
+        self.file_lbl.setTextFormat(Qt.PlainText)
+        lay.addWidget(self.file_lbl)
+        self.file_bar = QProgressBar()
+        self.file_bar.setRange(0, 1000)
+        self.file_bar.setFormat("%p %")
+        self.file_bar.setMaximumHeight(16)
+        lay.addWidget(self.file_bar)
+        self.warn = QLabel()
+        self.warn.setWordWrap(True)
+        self.warn.setStyleSheet("color: #d63031; font-weight: bold;")
+        self.warn.hide()
+        lay.addWidget(self.warn)
+        self.toggle = QPushButton(_("Ocultar archivos"))
+        self.toggle.setCheckable(True)
+        self.toggle.toggled.connect(self._toggle_list)
+        self.list = QTreeWidget()
+        self.list.setColumnCount(3)
+        self.list.setHeaderLabels([_("Archivo"), _("Tamaño"), _("Estado")])
+        self.list.setRootIsDecorated(False)
+        self.list.setUniformRowHeights(True)
+        self.list.header().setSectionResizeMode(0, QHeaderView.Stretch)
+        self.list.header().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        self.list.header().setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        self.list.setMinimumHeight(170)
+        lay.addWidget(self.list, 1)
+        bottom = QHBoxLayout()
+        self.counts = QLabel()
+        bottom.addWidget(self.toggle)
+        bottom.addWidget(self.counts, 1)
+        self.close_when_done = QCheckBox(_("Cerrar al terminar"))
+        self.close_when_done.setChecked(True)
+        bottom.addWidget(self.close_when_done)
+        self.cancel_btn = QPushButton(_("Cancelar"))
+        self.cancel_btn.clicked.connect(self._cancel)
+        bottom.addWidget(self.cancel_btn)
+        lay.addLayout(bottom)
+        self.rows, self.n_done, self.n_err = {}, 0, 0
+        self.finished_ok = False
+        if op not in ("copy", "move"):
+            for wd in (self.graph, self.file_lbl, self.file_bar, self.list, self.toggle, self.counts):
+                wd.hide()
+            self.setMinimumWidth(560)
+        worker.planned.connect(self._plan)
+        worker.file_state.connect(self._state)
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self._tick)
+        self.timer.start(500)
+        self.resize(760, 560 if op in ("copy", "move") else 180)
+
+    def _toggle_list(self, hidden):
+        self.list.setVisible(not hidden)
+        self.toggle.setText(_("Mostrar archivos") if hidden else _("Ocultar archivos"))
+        self.adjustSize()
+
+    def _plan(self, plan):
+        self.list.setUpdatesEnabled(False)
+        base = os.path.commonpath([p for p, _s in plan]) if len(plan) > 1 else os.path.dirname(plan[0][0]) if plan else ""
+        if base and not os.path.isdir(base):
+            base = os.path.dirname(base)
+        base = os.path.dirname(base) if len(plan) > 1 and base in [p for p, _s in plan] else base
+        for p, size in plan:
+            rel = os.path.relpath(p, base) if base else p
+            it = QTreeWidgetItem([rel, human_size(size), _("Pendiente")])
+            it.setTextAlignment(1, Qt.AlignRight | Qt.AlignVCenter)
+            it.setToolTip(0, p)
+            self.list.addTopLevelItem(it)
+            self.rows[p] = it
+        self.list.setUpdatesEnabled(True)
+        self._update_counts()
+
+    def _state(self, path, state):
+        it = self.rows.get(path)
+        sym, label = self.STATES.get(state, ("", state))
+        if it is not None:
+            it.setText(2, f"{sym} {_(label)}".strip())
+            col = {"listo": "#2e9d57", "error": "#d63031", "cancelado": "#d63031",
+                   "copiando": CURRENT_THEME["colors"]["accent"]}.get(state)
+            if col:
+                it.setForeground(2, QColor(col))
+            if state == "copiando":
+                self.list.scrollToItem(it)
+                self.list.setCurrentItem(it)
+        if state in ("listo", "omitido"):
+            self.n_done += 1
+        elif state in ("error", "cancelado"):
+            self.n_err += 1
+        self._update_counts()
+
+    def _update_counts(self):
+        n = self.w.files_total or len(self.rows)
+        txt = _("{a} de {n} archivos listos").format(a=self.n_done, n=n)
+        if self.n_err:
+            txt += " · " + _("{e} con error").format(e=self.n_err)
+        self.counts.setText(txt)
+
+    def _tick(self):
+        w = self.w
+        if not w.isRunning():
+            return
+        now = time.monotonic()
+        frac = min(1.0, w.done_bytes / w.total) if w.total else 0
+        self.total_bar.setValue(int(frac * 1000))
+        if self.op not in ("copy", "move"):
+            self.info.setText(os.path.basename(w.cur_item) if getattr(w, "cur_item", "") else " ")
+            return
+        el = max(0.5, now - w.started)
+        avg = w.done_bytes / el
+        prev = getattr(self, "_prev", None)
+        inst = (w.done_bytes - prev[1]) / max(0.1, now - prev[0]) if prev else avg
+        self._prev = (now, w.done_bytes)
+        self.graph.add(frac, inst)
+        left = (w.total - w.done_bytes) / avg if avg > 1 else 0
+        mins, secs = divmod(int(left), 60)
+        hrs, mins = divmod(mins, 60)
+        t = f"{hrs} h {mins:02d} min" if hrs else (f"{mins} min {secs:02d} s" if mins else f"{secs} s")
+        self.info.setText(_("Total: {a} de {b} · promedio {v}/s · faltan ~{t}").format(
+            a=human_size(w.done_bytes), b=human_size(w.total), v=human_size(avg), t=t))
+        if w.cur:
+            tail = f"  ({human_size(w.cur_done)} / {human_size(w.cur_size)})"
+            fm = self.file_lbl.fontMetrics()
+            head = _("Archivo {i} de {n}: {f}").format(i=w.file_no, n=w.files_total, f=os.path.basename(w.cur))
+            room = max(80, self.file_lbl.width() - fm.horizontalAdvance(tail) - 8)
+            self.file_lbl.setText(fm.elidedText(head, Qt.ElideMiddle, room) + tail)
+            self.file_lbl.setToolTip(w.cur)
+            self.file_bar.setValue(int(w.cur_done * 1000 / w.cur_size) if w.cur_size else 1000)
+        idle = now - w.last_activity
+        if idle > 15 and w.cur:
+            self.warn.setText(_("⚠ La unidad no responde desde hace {s} s: puede estar dañada, lenta o con la conexión "
+                                "USB floja. Puede seguir esperando o cancelar.").format(s=int(idle)))
+            self.warn.show()
+        else:
+            self.warn.hide()
+
+    def finish(self, errors):
+        self.timer.stop()
+        self._tick_final()
+        self.cancel_btn.setText(_("Cerrar"))
+        try:
+            self.cancel_btn.clicked.disconnect()
+        except TypeError:
+            pass
+        self.cancel_btn.clicked.connect(self.accept)
+        self.finished_ok = True
+        if self.close_when_done.isChecked() or self.op not in ("copy", "move"):
+            self.accept()
+
+    def _tick_final(self):
+        self.total_bar.setValue(1000)
+        self.file_bar.setValue(1000)
+        self.warn.hide()
+        if self.op in ("copy", "move"):
+            el = max(0.5, time.monotonic() - self.w.started)
+            self.info.setText(_("Terminado: {a} en {t} s · promedio {v}/s").format(
+                a=human_size(self.w.done_bytes), t=int(el), v=human_size(self.w.done_bytes / el)))
+
+    def _cancel(self):
+        if self.w.isRunning():
+            self.w.cancel()
+            self.cancel_btn.setEnabled(False)
+            self.cancel_btn.setText(_("Cancelando…"))
+            if time.monotonic() - self.w.last_activity > 15:
+                self.warn.setText(_("Se cancelará en cuanto la unidad responda."))
+                self.warn.show()
+
+    def reject(self):
+        if self.w.isRunning():
+            self._cancel()
+            return
+        super().reject()
+
+    def closeEvent(self, e):
+        if self.w.isRunning():
+            self._cancel()
+            e.ignore()
+            return
+        super().closeEvent(e)
+
+
 class DockTitle(QWidget):
     """Barra de título de los paneles acoplables con botones grandes y fáciles de ver
     (los de Qt son diminutos): soltar/acoplar y cerrar."""
@@ -5498,22 +5818,14 @@ de Ubuntu.</p>
         self.audit(_("Inicio: ") + desc, sources[0])
         if dest:
             self.audit(_("Inicio: ") + desc, dest)
-        dlg = QProgressDialog(f"{labels[op]}…", _("Cancelar"), 0, 100, self)
-        dlg.setWindowTitle(APP_NAME)
-        dlg.setWindowModality(Qt.WindowModal)
-        dlg.setMinimumDuration(400)
-        dlg.setMinimumWidth(520)
         w = FileOpWorker(op, sources, dest, policy, verify)
         self.workers.append(w)
-
-        def prog(pct, cur):
-            dlg.setValue(pct)
-            if cur:
-                dlg.setLabelText(f"{labels[op]}:\n{cur}")
+        names = os.path.basename(sources[0].rstrip(os.sep)) if len(sources) == 1 else _("{n} elementos").format(n=len(sources))
+        dlg = OpProgressDialog(self, w, op, f"{labels[op]} {names}", dest)
+        QTimer.singleShot(400, lambda: (w.isRunning() and not dlg.finished_ok) and dlg.show())
 
         def done(errors, vrows):
-            dlg.setValue(100)
-            dlg.close()
+            dlg.finish(errors)
             res = "correcto" if not errors else _("{n} error(es): ").format(n=len(errors)) + "; ".join(errors[:5])
             if vrows:
                 bad = sum(1 for r_ in vrows if not r_[5])
@@ -5535,9 +5847,7 @@ de Ubuntu.</p>
                 on_done()
             self.workers.remove(w)
 
-        w.progress.connect(prog)
         w.completed.connect(done)
-        dlg.canceled.connect(w.cancel)
         w.start()
 
     def copy_other(self, verify=False):

@@ -1036,5 +1036,22 @@
  "🔓 Desbloquear: permitir escribir": "🔓 解锁：允许写入",
  "🔒 Bloquear: solo lectura": "🔒 锁定：只读",
  "Separar o volver a acoplar este panel": "分离或重新停靠此面板",
- "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "关闭此面板（可在“视图 → 面板”中重新显示）"
+ "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "关闭此面板（可在“视图 → 面板”中重新显示）",
+ "Velocidad: {v}/s": "速度：{v}/s",
+ "Pendiente": "等待中",
+ "Copiando…": "正在复制…",
+ "Listo": "完成",
+ "Omitido (ya existía)": "已跳过（已存在）",
+ "Cancelado": "已取消",
+ "Ocultar archivos": "隐藏文件",
+ "Cerrar al terminar": "完成后关闭",
+ "Mostrar archivos": "显示文件",
+ "{a} de {n} archivos listos": "已完成 {a}/{n} 个文件",
+ "{e} con error": "{e} 个出错",
+ "Total: {a} de {b} · promedio {v}/s · faltan ~{t}": "总计：{a} / {b} · 平均 {v}/s · 剩余约 {t}",
+ "Archivo {i} de {n}: {f}": "文件 {i}/{n}：{f}",
+ "⚠ La unidad no responde desde hace {s} s: puede estar dañada, lenta o con la conexión USB floja. Puede seguir esperando o cancelar.": "⚠ 驱动器已 {s} 秒无响应：可能已损坏、速度慢或 USB 连接松动。可以继续等待或取消。",
+ "Terminado: {a} en {t} s · promedio {v}/s": "完成：{a}，用时 {t} 秒 · 平均 {v}/s",
+ "Cancelando…": "正在取消…",
+ "Se cancelará en cuanto la unidad responda.": "驱动器一有响应就会取消。"
 }

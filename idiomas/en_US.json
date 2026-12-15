@@ -1036,5 +1036,22 @@
  "🔓 Desbloquear: permitir escribir": "🔓 Unlock: allow writing",
  "🔒 Bloquear: solo lectura": "🔒 Lock: read-only",
  "Separar o volver a acoplar este panel": "Detach or re-dock this panel",
- "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "Close this panel (show it again in View → Panels)"
+ "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "Close this panel (show it again in View → Panels)",
+ "Velocidad: {v}/s": "Speed: {v}/s",
+ "Pendiente": "Pending",
+ "Copiando…": "Copying…",
+ "Listo": "Done",
+ "Omitido (ya existía)": "Skipped (already existed)",
+ "Cancelado": "Canceled",
+ "Ocultar archivos": "Hide files",
+ "Cerrar al terminar": "Close when finished",
+ "Mostrar archivos": "Show files",
+ "{a} de {n} archivos listos": "{a} of {n} files done",
+ "{e} con error": "{e} with errors",
+ "Total: {a} de {b} · promedio {v}/s · faltan ~{t}": "Total: {a} of {b} · average {v}/s · ~{t} left",
+ "Archivo {i} de {n}: {f}": "File {i} of {n}: {f}",
+ "⚠ La unidad no responde desde hace {s} s: puede estar dañada, lenta o con la conexión USB floja. Puede seguir esperando o cancelar.": "⚠ The drive has not responded for {s} s: it may be damaged, slow or have a loose USB connection. You can keep waiting or cancel.",
+ "Terminado: {a} en {t} s · promedio {v}/s": "Finished: {a} in {t} s · average {v}/s",
+ "Cancelando…": "Canceling…",
+ "Se cancelará en cuanto la unidad responda.": "It will be canceled as soon as the drive responds."
 }
