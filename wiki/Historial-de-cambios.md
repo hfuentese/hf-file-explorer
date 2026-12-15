@@ -5,6 +5,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ---
 
+## [1.10.3] — 2026-12-15
+
+### Agregado
+- **Nueva ventana de progreso al copiar o mover**: gráfica de velocidad (como en el Explorador de Windows), avance total y del archivo actual, velocidad promedio, tiempo restante y la **lista de archivos** con su estado (pendiente, copiando, listo, error u omitido).
+- **Aviso cuando la unidad deja de responder**: si pasan 15 segundos sin poder leer, la ventana lo dice en rojo (unidad dañada, lenta o conexión USB floja) para que no parezca que el programa se congeló.
+
+### Cambiado
+- La copia lee en bloques de 4 MB y avisa al sistema que la lectura es secuencial: más rápida desde memorias USB y discos externos.
+
 ## [1.10.2] — 2026-12-11
 
 ### Corregido

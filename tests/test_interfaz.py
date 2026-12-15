@@ -147,6 +147,30 @@ class PruebasInterfaz(unittest.TestCase):
             self.w.live_mode.clear()
             self.w.left.tab().navigate(self.home.name)
 
+    def test_copiar_con_ventana_de_progreso(self):
+        src = os.path.join(self.home.name, "origen_copia")
+        sub = os.path.join(src, "sub")
+        os.makedirs(sub)
+        for i in range(5):
+            with open(os.path.join(sub if i % 2 else src, f"v{i}.dav"), "wb") as f:
+                f.write(os.urandom(3 * 1024 * 1024))
+        dst = os.path.join(self.home.name, "destino_copia")
+        os.makedirs(dst)
+        self.w.run_op("copy", [src], dst)
+        w = self.w.workers[-1]
+        for _i in range(300):
+            if w not in self.w.workers:
+                break
+            esperar(50)
+        dlgs = [d for d in QApplication.topLevelWidgets() if isinstance(d, self.E.OpProgressDialog)]
+        self.assertTrue(dlgs)
+        d = dlgs[-1]
+        self.assertEqual(len(d.rows), 5)
+        self.assertEqual(d.n_done, 5)
+        self.assertTrue(all("✓" in it.text(2) for it in d.rows.values()))
+        for i in range(5):
+            self.assertTrue(os.path.exists(os.path.join(dst, "origen_copia", "sub" if i % 2 else "", f"v{i}.dav")))
+
     def test_panel_unidades(self):
         self.assertTrue(self.w.drives_dock.isVisible())
         self.w.drives_panel.refresh(force=True)

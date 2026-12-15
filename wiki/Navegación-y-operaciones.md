@@ -42,6 +42,16 @@
 - **Conflictos de nombre**: si un elemento ya existe en el destino, puede elegir **Conservar ambos** (agrega «(1)», «(2)»…), **Sobrescribir** u **Omitir existentes**.
 - Copiar o mover una carpeta dentro de sí misma queda bloqueado.
 - Las operaciones largas muestran una ventana de avance con botón **Cancelar**. Una copia cancelada no deja archivos a medias.
+
+### Ventana de progreso al copiar o mover
+
+![Ventana de progreso](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/copia_progreso.png)
+
+- **Gráfica de velocidad**: la zona sombreada es lo que ya se copió; la línea muestra la velocidad en cada momento.
+- **Avance total y del archivo actual**, con tamaño copiado, velocidad promedio y tiempo restante.
+- **Lista de archivos** con su estado: *Pendiente*, *▶ Copiando…*, *✓ Listo*, *✗ Error* u *Omitido*. El botón **Ocultar archivos** la esconde.
+- **Si la unidad deja de responder** más de 15 segundos (memoria dañada, lenta o con la conexión USB floja), aparece un aviso en rojo. Puede esperar o cancelar; la cancelación ocurre en cuanto la unidad vuelve a responder.
+- **Cerrar al terminar** (activado): desactívelo para revisar la lista al final.
 - Si el otro panel está cerrado, F5 y F6 lo vuelven a mostrar para que vea el destino.
 
 ## Portapapeles y arrastrar y soltar

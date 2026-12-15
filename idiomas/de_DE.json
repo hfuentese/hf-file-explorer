@@ -1036,5 +1036,22 @@
  "🔓 Desbloquear: permitir escribir": "🔓 Entsperren: Schreiben erlauben",
  "🔒 Bloquear: solo lectura": "🔒 Sperren: schreibgeschützt",
  "Separar o volver a acoplar este panel": "Diesen Bereich lösen oder wieder andocken",
- "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "Diesen Bereich schließen (wieder anzeigen unter Ansicht → Bereiche)"
+ "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "Diesen Bereich schließen (wieder anzeigen unter Ansicht → Bereiche)",
+ "Velocidad: {v}/s": "Geschwindigkeit: {v}/s",
+ "Pendiente": "Ausstehend",
+ "Copiando…": "Wird kopiert…",
+ "Listo": "Fertig",
+ "Omitido (ya existía)": "Übersprungen (existierte bereits)",
+ "Cancelado": "Abgebrochen",
+ "Ocultar archivos": "Dateien ausblenden",
+ "Cerrar al terminar": "Nach Abschluss schließen",
+ "Mostrar archivos": "Dateien anzeigen",
+ "{a} de {n} archivos listos": "{a} von {n} Dateien fertig",
+ "{e} con error": "{e} mit Fehler",
+ "Total: {a} de {b} · promedio {v}/s · faltan ~{t}": "Gesamt: {a} von {b} · Durchschnitt {v}/s · noch ~{t}",
+ "Archivo {i} de {n}: {f}": "Datei {i} von {n}: {f}",
+ "⚠ La unidad no responde desde hace {s} s: puede estar dañada, lenta o con la conexión USB floja. Puede seguir esperando o cancelar.": "⚠ Das Laufwerk reagiert seit {s} s nicht: Es ist vielleicht beschädigt, langsam oder die USB-Verbindung ist locker. Sie können weiter warten oder abbrechen.",
+ "Terminado: {a} en {t} s · promedio {v}/s": "Fertig: {a} in {t} s · Durchschnitt {v}/s",
+ "Cancelando…": "Wird abgebrochen…",
+ "Se cancelará en cuanto la unidad responda.": "Wird abgebrochen, sobald das Laufwerk reagiert."
 }

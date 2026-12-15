@@ -1036,5 +1036,22 @@
  "🔓 Desbloquear: permitir escribir": "🔓 Разблокировать: разрешить запись",
  "🔒 Bloquear: solo lectura": "🔒 Заблокировать: только чтение",
  "Separar o volver a acoplar este panel": "Открепить или снова закрепить эту панель",
- "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "Закрыть эту панель (снова показать: Вид → Панели)"
+ "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "Закрыть эту панель (снова показать: Вид → Панели)",
+ "Velocidad: {v}/s": "Скорость: {v}/с",
+ "Pendiente": "Ожидает",
+ "Copiando…": "Копирование…",
+ "Listo": "Готово",
+ "Omitido (ya existía)": "Пропущен (уже существовал)",
+ "Cancelado": "Отменено",
+ "Ocultar archivos": "Скрыть файлы",
+ "Cerrar al terminar": "Закрыть по завершении",
+ "Mostrar archivos": "Показать файлы",
+ "{a} de {n} archivos listos": "Готово файлов: {a} из {n}",
+ "{e} con error": "с ошибкой: {e}",
+ "Total: {a} de {b} · promedio {v}/s · faltan ~{t}": "Всего: {a} из {b} · в среднем {v}/с · осталось ~{t}",
+ "Archivo {i} de {n}: {f}": "Файл {i} из {n}: {f}",
+ "⚠ La unidad no responde desde hace {s} s: puede estar dañada, lenta o con la conexión USB floja. Puede seguir esperando o cancelar.": "⚠ Диск не отвечает уже {s} с: возможно, он повреждён, медленный или плохо подключён по USB. Можно подождать или отменить.",
+ "Terminado: {a} en {t} s · promedio {v}/s": "Готово: {a} за {t} с · в среднем {v}/с",
+ "Cancelando…": "Отмена…",
+ "Se cancelará en cuanto la unidad responda.": "Операция будет отменена, как только диск ответит."
 }

@@ -1036,5 +1036,22 @@
  "🔓 Desbloquear: permitir escribir": "🔓 Déverrouiller : autoriser l’écriture",
  "🔒 Bloquear: solo lectura": "🔒 Verrouiller : lecture seule",
  "Separar o volver a acoplar este panel": "Détacher ou réancrer ce panneau",
- "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "Fermer ce panneau (réaffichez-le dans Affichage → Panneaux)"
+ "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "Fermer ce panneau (réaffichez-le dans Affichage → Panneaux)",
+ "Velocidad: {v}/s": "Vitesse : {v}/s",
+ "Pendiente": "En attente",
+ "Copiando…": "Copie…",
+ "Listo": "Terminé",
+ "Omitido (ya existía)": "Ignoré (existait déjà)",
+ "Cancelado": "Annulé",
+ "Ocultar archivos": "Masquer les fichiers",
+ "Cerrar al terminar": "Fermer à la fin",
+ "Mostrar archivos": "Afficher les fichiers",
+ "{a} de {n} archivos listos": "{a} fichiers sur {n} terminés",
+ "{e} con error": "{e} en erreur",
+ "Total: {a} de {b} · promedio {v}/s · faltan ~{t}": "Total : {a} sur {b} · moyenne {v}/s · reste ~{t}",
+ "Archivo {i} de {n}: {f}": "Fichier {i} sur {n} : {f}",
+ "⚠ La unidad no responde desde hace {s} s: puede estar dañada, lenta o con la conexión USB floja. Puede seguir esperando o cancelar.": "⚠ Le lecteur ne répond plus depuis {s} s : il est peut-être endommagé, lent ou mal branché en USB. Vous pouvez attendre ou annuler.",
+ "Terminado: {a} en {t} s · promedio {v}/s": "Terminé : {a} en {t} s · moyenne {v}/s",
+ "Cancelando…": "Annulation…",
+ "Se cancelará en cuanto la unidad responda.": "L’opération sera annulée dès que le lecteur répondra."
 }

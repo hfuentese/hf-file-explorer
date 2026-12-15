@@ -1036,5 +1036,22 @@
  "🔓 Desbloquear: permitir escribir": "🔓 Desbloquear: permitir gravar",
  "🔒 Bloquear: solo lectura": "🔒 Bloquear: somente leitura",
  "Separar o volver a acoplar este panel": "Separar ou reacoplar este painel",
- "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "Fechar este painel (volta a aparecer em Exibir → Painéis)"
+ "Cerrar este panel (se vuelve a mostrar en Ver → Paneles)": "Fechar este painel (volta a aparecer em Exibir → Painéis)",
+ "Velocidad: {v}/s": "Velocidade: {v}/s",
+ "Pendiente": "Pendente",
+ "Copiando…": "Copiando…",
+ "Listo": "Pronto",
+ "Omitido (ya existía)": "Ignorado (já existia)",
+ "Cancelado": "Cancelado",
+ "Ocultar archivos": "Ocultar arquivos",
+ "Cerrar al terminar": "Fechar ao terminar",
+ "Mostrar archivos": "Mostrar arquivos",
+ "{a} de {n} archivos listos": "{a} de {n} arquivos prontos",
+ "{e} con error": "{e} com erro",
+ "Total: {a} de {b} · promedio {v}/s · faltan ~{t}": "Total: {a} de {b} · média {v}/s · faltam ~{t}",
+ "Archivo {i} de {n}: {f}": "Arquivo {i} de {n}: {f}",
+ "⚠ La unidad no responde desde hace {s} s: puede estar dañada, lenta o con la conexión USB floja. Puede seguir esperando o cancelar.": "⚠ A unidade não responde há {s} s: pode estar danificada, lenta ou com a conexão USB solta. Pode continuar esperando ou cancelar.",
+ "Terminado: {a} en {t} s · promedio {v}/s": "Concluído: {a} em {t} s · média {v}/s",
+ "Cancelando…": "Cancelando…",
+ "Se cancelará en cuanto la unidad responda.": "Será cancelado assim que a unidade responder."
 }
