@@ -12,7 +12,7 @@ Modos:
   image  --src DISPOSITIVO --dst RUTA_BASE [--split BYTES] --algos md5,sha1,sha256 [--verify]
   clone  --src DISPOSITIVO --dst DISPOSITIVO_DESTINO --algos ... [--verify]
   wipe   --dst DISPOSITIVO --passes N --fs exfat|vfat --label NOMBRE
-         Borrado seguro de una unidad USB (N pasadas: aleatorio, ceros, aleatorio), nueva tabla de
+         Borrado seguro de una unidad USB (N pasadas; 0 = formato rápido sin sobrescribir), nueva tabla de
          particiones con una partición y sistema de archivos nuevo. Solo acepta unidades USB o extraíbles
          que no tengan montado el sistema.
 
@@ -218,7 +218,8 @@ def wipe(dev, passes, fs, label, bs):
     total = dev_size(dev)
     out("INFO", f"total={total}", f"bs={bs}")
     zeros = bytes(bs)
-    plan = {1: ["ceros"], 2: ["aleatorio", "ceros"], 3: ["aleatorio", "aleatorio", "ceros"]}[passes]
+    # 0 pasadas = formato rápido (sin sobrescribir los datos)
+    plan = {0: [], 1: ["ceros"], 2: ["aleatorio", "ceros"], 3: ["aleatorio", "aleatorio", "ceros"]}[passes]
     fd = os.open(dev, os.O_WRONLY)
     try:
         for i in range(passes):
@@ -301,7 +302,7 @@ def main():
     algos = [x for x in a.algos.split(",") if x]
     if a.mode == "wipe":
         try:
-            return wipe(a.dst, max(1, min(3, a.passes)), a.fs, a.label, 4 * 1024 * 1024)
+            return wipe(a.dst, max(0, min(3, a.passes)), a.fs, a.label, 4 * 1024 * 1024)
         except Exception as e:  # noqa
             out("ERROR", str(e))
             return 3

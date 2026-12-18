@@ -1077,7 +1077,6 @@
  "Unidad de entrega (destino)": "Lecteur de remise (destination)",
  "Archivos y carpetas a copiar (origen)": "Fichiers et dossiers à copier (source)",
  "Borrar de forma segura y formatear antes de copiar": "Effacer de façon sécurisée et formater avant la copie",
- "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Si la unidad no está vacía, es obligatorio. Necesita la contraseña de administrador.": "Écrase TOUT le périphérique (y compris l’espace libre et les données effacées) pour que rien ne puisse être récupéré ; crée ensuite une partition et un système de fichiers neufs. Obligatoire si le lecteur n’est pas vide. Nécessite le mot de passe administrateur.",
  " pasada(s)": " passe(s)",
  "1: ceros · 2: aleatorio y ceros · 3: aleatorio, aleatorio y ceros": "1 : zéros · 2 : aléatoire et zéros · 3 : aléatoire, aléatoire et zéros",
  "Pasadas de borrado:": "Passes d’effacement :",
@@ -1092,8 +1091,6 @@
  "Agregar archivos": "Ajouter des fichiers",
  "Total: {v}": "Total : {v}",
  "Vacía: se puede copiar sin borrar.": "Vide : la copie peut se faire sans effacement.",
- "NO está vacía: contiene {n} archivo(s) ({v}). Se borrará de forma segura antes de copiar.": "PAS vide : il contient {n} fichier(s) ({v}). Il sera effacé de façon sécurisée avant la copie.",
- "No está montada; no se puede revisar su contenido. Se borrará de forma segura antes de copiar.": "Non monté ; son contenu ne peut pas être vérifié. Il sera effacé de façon sécurisée avant la copie.",
  "No tiene un sistema de archivos reconocible. Se borrará y formateará antes de copiar.": "Aucun système de fichiers reconnaissable. Il sera effacé et formaté avant la copie.",
  "Agregue al menos un archivo o carpeta para copiar.": "Ajoutez au moins un fichier ou dossier à copier.",
  "Los archivos ({v}) no caben en la unidad ({v2}).": "Les fichiers ({v}) ne tiennent pas sur le lecteur ({v2}).",
@@ -1159,5 +1156,13 @@
  "Copiar la &dirección del enlace": "Copier l’adresse du &lien",
  "Cancelando… la unidad termina de grabar lo pendiente (unos segundos)": "Annulation… le lecteur termine d’écrire ce qui est en attente (quelques secondes)",
  "Cancelado por el usuario. La memoria quedó a medio borrar y sin formato: para usarla, vuelva a hacer la copia de entrega (o formátela).": "Annulé par l’utilisateur. Le lecteur est resté partiellement effacé et non formaté : pour l’utiliser, refaites la copie de remise (ou formatez-le).",
- "Cancelación pedida por el usuario": "Annulation demandée par l’utilisateur"
+ "Cancelación pedida por el usuario": "Annulation demandée par l’utilisateur",
+ "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Sin esta casilla, una unidad con datos solo se formatea (formato rápido). Necesita la contraseña de administrador.": "Écrase TOUT le périphérique (y compris l’espace libre et les données effacées) pour que rien ne puisse être récupéré ; crée ensuite une partition et un système de fichiers neufs. Sans cette case, un lecteur contenant des données est seulement formaté (formatage rapide). Nécessite le mot de passe administrateur.",
+ "NO está vacía: contiene {n} archivo(s) ({v}). Se formateará antes de copiar.": "PAS vide : il contient {n} fichier(s) ({v}). Il sera formaté avant la copie.",
+ "No está montada; no se puede revisar su contenido. Se formateará antes de copiar.": "Non monté ; son contenu ne peut pas être vérifié. Il sera formaté avant la copie.",
+ "Sin borrado seguro se hará un FORMATO RÁPIDO: es más rápido, pero lo que tenía la memoria se podría recuperar con herramientas forenses.": "Sans effacement sécurisé, un FORMATAGE RAPIDE sera effectué : c’est plus rapide, mais l’ancien contenu pourrait être récupéré avec des outils forensiques.",
+ "La memoria está vacía: se copiará sin formatear.": "Le lecteur est vide : la copie se fera sans formatage.",
+ "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "Le lecteur sera FORMATÉ (formatage rapide) :\n\n{n}  ({dev}, {v})\n\nSon contenu sera perdu, mais pourrait être récupéré avec des outils forensiques.\n\nContinuer ?",
+ "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "Formatage rapide (sans effacement sécurisé) : nouvelle table des partitions et format {fs} « {l} »",
+ "Unidad formateada.": "Lecteur formaté."
 }

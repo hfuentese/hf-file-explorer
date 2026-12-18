@@ -1077,7 +1077,6 @@
  "Unidad de entrega (destino)": "Диск для передачи (назначение)",
  "Archivos y carpetas a copiar (origen)": "Файлы и папки для копирования (источник)",
  "Borrar de forma segura y formatear antes de copiar": "Надёжно стереть и отформатировать перед копированием",
- "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Si la unidad no está vacía, es obligatorio. Necesita la contraseña de administrador.": "Перезаписывает ВСЁ устройство (включая свободное место и удалённое), чтобы ничего нельзя было восстановить; затем создаёт новый раздел и файловую систему. Обязательно, если диск не пуст. Нужен пароль администратора.",
  " pasada(s)": " проход(а/ов)",
  "1: ceros · 2: aleatorio y ceros · 3: aleatorio, aleatorio y ceros": "1: нули · 2: случайные и нули · 3: случайные, случайные и нули",
  "Pasadas de borrado:": "Проходы стирания:",
@@ -1092,8 +1091,6 @@
  "Agregar archivos": "Добавить файлы",
  "Total: {v}": "Всего: {v}",
  "Vacía: se puede copiar sin borrar.": "Пуст: можно копировать без стирания.",
- "NO está vacía: contiene {n} archivo(s) ({v}). Se borrará de forma segura antes de copiar.": "НЕ пуст: содержит файлов: {n} ({v}). Перед копированием будет надёжно стёрт.",
- "No está montada; no se puede revisar su contenido. Se borrará de forma segura antes de copiar.": "Не смонтирован; содержимое проверить нельзя. Перед копированием будет надёжно стёрт.",
  "No tiene un sistema de archivos reconocible. Se borrará y formateará antes de copiar.": "Нет распознаваемой файловой системы. Перед копированием будет стёрт и отформатирован.",
  "Agregue al menos un archivo o carpeta para copiar.": "Добавьте хотя бы один файл или папку.",
  "Los archivos ({v}) no caben en la unidad ({v2}).": "Файлы ({v}) не помещаются на диск ({v2}).",
@@ -1159,5 +1156,13 @@
  "Copiar la &dirección del enlace": "Копировать &адрес ссылки",
  "Cancelando… la unidad termina de grabar lo pendiente (unos segundos)": "Отмена… диск дописывает оставшиеся данные (несколько секунд)",
  "Cancelado por el usuario. La memoria quedó a medio borrar y sin formato: para usarla, vuelva a hacer la copia de entrega (o formátela).": "Отменено пользователем. Диск частично стёрт и не отформатирован: чтобы использовать его, повторите копию для передачи (или отформатируйте его).",
- "Cancelación pedida por el usuario": "Отмена запрошена пользователем"
+ "Cancelación pedida por el usuario": "Отмена запрошена пользователем",
+ "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Sin esta casilla, una unidad con datos solo se formatea (formato rápido). Necesita la contraseña de administrador.": "Перезаписывает ВСЁ устройство (включая свободное место и удалённое), чтобы ничего нельзя было восстановить; затем создаёт новый раздел и файловую систему. Без этого флажка диск с данными только форматируется (быстрое форматирование). Нужен пароль администратора.",
+ "NO está vacía: contiene {n} archivo(s) ({v}). Se formateará antes de copiar.": "НЕ пуст: содержит файлов: {n} ({v}). Перед копированием будет отформатирован.",
+ "No está montada; no se puede revisar su contenido. Se formateará antes de copiar.": "Не смонтирован; содержимое проверить нельзя. Перед копированием будет отформатирован.",
+ "Sin borrado seguro se hará un FORMATO RÁPIDO: es más rápido, pero lo que tenía la memoria se podría recuperar con herramientas forenses.": "Без надёжного стирания будет выполнено БЫСТРОЕ ФОРМАТИРОВАНИЕ: быстрее, но прежнее содержимое можно восстановить криминалистическими средствами.",
+ "La memoria está vacía: se copiará sin formatear.": "Диск пуст: копирование без форматирования.",
+ "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "Диск будет ОТФОРМАТИРОВАН (быстрое форматирование):\n\n{n}  ({dev}, {v})\n\nСодержимое будет потеряно, хотя его можно восстановить криминалистическими средствами.\n\nПродолжить?",
+ "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "Быстрое форматирование (без надёжного стирания): новая таблица разделов и формат {fs} «{l}»",
+ "Unidad formateada.": "Диск отформатирован."
 }

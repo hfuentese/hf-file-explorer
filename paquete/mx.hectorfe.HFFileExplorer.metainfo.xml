@@ -59,6 +59,9 @@
   </replaces>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.11.2" date="2026-12-18">
+      <description><p>Copia de entrega: opción de formato rápido sin borrado seguro.</p></description>
+    </release>
     <release version="1.11.1" date="2026-12-18">
       <description><p>Corrige el avance con números negativos en unidades de más de 2 GB, la cancelación del borrado seguro y los botones de las ventanas emergentes en el idioma elegido.</p></description>
     </release>

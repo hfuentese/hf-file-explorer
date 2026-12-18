@@ -1077,7 +1077,6 @@
  "Unidad de entrega (destino)": "交付驱动器（目标）",
  "Archivos y carpetas a copiar (origen)": "要复制的文件和文件夹（来源）",
  "Borrar de forma segura y formatear antes de copiar": "复制前安全擦除并格式化",
- "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Si la unidad no está vacía, es obligatorio. Necesita la contraseña de administrador.": "覆盖整个设备（包括空闲空间和已删除数据），使原有内容无法恢复；然后创建新分区和文件系统。驱动器不为空时必须执行。需要管理员密码。",
  " pasada(s)": " 遍",
  "1: ceros · 2: aleatorio y ceros · 3: aleatorio, aleatorio y ceros": "1：零 · 2：随机和零 · 3：随机、随机和零",
  "Pasadas de borrado:": "擦除遍数：",
@@ -1092,8 +1091,6 @@
  "Agregar archivos": "添加文件",
  "Total: {v}": "总计：{v}",
  "Vacía: se puede copiar sin borrar.": "为空：无需擦除即可复制。",
- "NO está vacía: contiene {n} archivo(s) ({v}). Se borrará de forma segura antes de copiar.": "不为空：包含 {n} 个文件（{v}）。复制前将进行安全擦除。",
- "No está montada; no se puede revisar su contenido. Se borrará de forma segura antes de copiar.": "未挂载，无法检查其内容。复制前将进行安全擦除。",
  "No tiene un sistema de archivos reconocible. Se borrará y formateará antes de copiar.": "没有可识别的文件系统。复制前将擦除并格式化。",
  "Agregue al menos un archivo o carpeta para copiar.": "请至少添加一个要复制的文件或文件夹。",
  "Los archivos ({v}) no caben en la unidad ({v2}).": "文件（{v}）放不下此驱动器（{v2}）。",
@@ -1159,5 +1156,13 @@
  "Copiar la &dirección del enlace": "复制链接地址(&L)",
  "Cancelando… la unidad termina de grabar lo pendiente (unos segundos)": "正在取消… 驱动器正在写完待处理的数据（几秒钟）",
  "Cancelado por el usuario. La memoria quedó a medio borrar y sin formato: para usarla, vuelva a hacer la copia de entrega (o formátela).": "已被用户取消。驱动器已部分擦除且未格式化：要使用它，请重新进行交付复制（或将其格式化）。",
- "Cancelación pedida por el usuario": "用户请求取消"
+ "Cancelación pedida por el usuario": "用户请求取消",
+ "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Sin esta casilla, una unidad con datos solo se formatea (formato rápido). Necesita la contraseña de administrador.": "覆盖整个设备（包括空闲空间和已删除数据），使原有内容无法恢复；然后创建新分区和文件系统。不勾选时，有数据的驱动器只做快速格式化。需要管理员密码。",
+ "NO está vacía: contiene {n} archivo(s) ({v}). Se formateará antes de copiar.": "不为空：包含 {n} 个文件（{v}）。复制前将进行格式化。",
+ "No está montada; no se puede revisar su contenido. Se formateará antes de copiar.": "未挂载，无法检查其内容。复制前将进行格式化。",
+ "Sin borrado seguro se hará un FORMATO RÁPIDO: es más rápido, pero lo que tenía la memoria se podría recuperar con herramientas forenses.": "不进行安全擦除时将执行快速格式化：速度更快，但原有内容可能被取证工具恢复。",
+ "La memoria está vacía: se copiará sin formatear.": "驱动器为空：将直接复制而不格式化。",
+ "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "驱动器将被格式化（快速格式化）：\n\n{n}  （{dev}，{v}）\n\n现有内容将丢失，但可能被取证工具恢复。\n\n继续吗？",
+ "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "快速格式化（无安全擦除）：新建分区表并格式化为 {fs}“{l}”",
+ "Unidad formateada.": "驱动器已格式化。"
 }

@@ -1077,7 +1077,6 @@
  "Unidad de entrega (destino)": "Unidade de entrega (destino)",
  "Archivos y carpetas a copiar (origen)": "Arquivos e pastas a copiar (origem)",
  "Borrar de forma segura y formatear antes de copiar": "Apagar de forma segura e formatar antes de copiar",
- "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Si la unidad no está vacía, es obligatorio. Necesita la contraseña de administrador.": "Sobrescreve TODO o dispositivo (também o espaço livre e o apagado) para que nada do que tinha possa ser recuperado; depois cria uma partição e um sistema de arquivos novos. Obrigatório se a unidade não estiver vazia. Requer a senha de administrador.",
  " pasada(s)": " passada(s)",
  "1: ceros · 2: aleatorio y ceros · 3: aleatorio, aleatorio y ceros": "1: zeros · 2: aleatório e zeros · 3: aleatório, aleatório e zeros",
  "Pasadas de borrado:": "Passadas de apagamento:",
@@ -1092,8 +1091,6 @@
  "Agregar archivos": "Adicionar arquivos",
  "Total: {v}": "Total: {v}",
  "Vacía: se puede copiar sin borrar.": "Vazia: pode-se copiar sem apagar.",
- "NO está vacía: contiene {n} archivo(s) ({v}). Se borrará de forma segura antes de copiar.": "NÃO está vazia: contém {n} arquivo(s) ({v}). Será apagada de forma segura antes de copiar.",
- "No está montada; no se puede revisar su contenido. Se borrará de forma segura antes de copiar.": "Não está montada; não é possível revisar seu conteúdo. Será apagada de forma segura antes de copiar.",
  "No tiene un sistema de archivos reconocible. Se borrará y formateará antes de copiar.": "Não tem um sistema de arquivos reconhecível. Será apagada e formatada antes de copiar.",
  "Agregue al menos un archivo o carpeta para copiar.": "Adicione pelo menos um arquivo ou pasta para copiar.",
  "Los archivos ({v}) no caben en la unidad ({v2}).": "Os arquivos ({v}) não cabem na unidade ({v2}).",
@@ -1159,5 +1156,13 @@
  "Copiar la &dirección del enlace": "Copiar &endereço do link",
  "Cancelando… la unidad termina de grabar lo pendiente (unos segundos)": "Cancelando… a unidade termina de gravar o que está pendente (alguns segundos)",
  "Cancelado por el usuario. La memoria quedó a medio borrar y sin formato: para usarla, vuelva a hacer la copia de entrega (o formátela).": "Cancelado pelo usuário. A unidade ficou parcialmente apagada e sem formato: para usá-la, faça a cópia de entrega novamente (ou formate-a).",
- "Cancelación pedida por el usuario": "Cancelamento solicitado pelo usuário"
+ "Cancelación pedida por el usuario": "Cancelamento solicitado pelo usuário",
+ "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Sin esta casilla, una unidad con datos solo se formatea (formato rápido). Necesita la contraseña de administrador.": "Sobrescreve TODO o dispositivo (também o espaço livre e o apagado) para que nada do que tinha possa ser recuperado; depois cria uma partição e um sistema de arquivos novos. Sem esta caixa, uma unidade com dados é apenas formatada (formatação rápida). Requer a senha de administrador.",
+ "NO está vacía: contiene {n} archivo(s) ({v}). Se formateará antes de copiar.": "NÃO está vazia: contém {n} arquivo(s) ({v}). Será formatada antes de copiar.",
+ "No está montada; no se puede revisar su contenido. Se formateará antes de copiar.": "Não está montada; não é possível revisar seu conteúdo. Será formatada antes de copiar.",
+ "Sin borrado seguro se hará un FORMATO RÁPIDO: es más rápido, pero lo que tenía la memoria se podría recuperar con herramientas forenses.": "Sem apagamento seguro será feita uma FORMATAÇÃO RÁPIDA: é mais rápida, mas o que a unidade tinha poderia ser recuperado com ferramentas forenses.",
+ "La memoria está vacía: se copiará sin formatear.": "A unidade está vazia: será copiada sem formatar.",
+ "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "A unidade será FORMATADA (formatação rápida):\n\n{n}  ({dev}, {v})\n\nO que ela tem será perdido, embora possa ser recuperado com ferramentas forenses.\n\nContinuar?",
+ "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "Formatação rápida (sem apagamento seguro): tabela de partições nova e formato {fs} «{l}»",
+ "Unidad formateada.": "Unidade formatada."
 }

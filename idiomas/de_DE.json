@@ -1077,7 +1077,6 @@
  "Unidad de entrega (destino)": "Übergabelaufwerk (Ziel)",
  "Archivos y carpetas a copiar (origen)": "Zu kopierende Dateien und Ordner (Quelle)",
  "Borrar de forma segura y formatear antes de copiar": "Vor dem Kopieren sicher löschen und formatieren",
- "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Si la unidad no está vacía, es obligatorio. Necesita la contraseña de administrador.": "Überschreibt das GESAMTE Gerät (auch freien Speicher und Gelöschtes), damit nichts wiederhergestellt werden kann; danach werden eine neue Partition und ein neues Dateisystem angelegt. Pflicht, wenn das Laufwerk nicht leer ist. Erfordert das Administratorpasswort.",
  " pasada(s)": " Durchgang/Durchgänge",
  "1: ceros · 2: aleatorio y ceros · 3: aleatorio, aleatorio y ceros": "1: Nullen · 2: Zufall und Nullen · 3: Zufall, Zufall und Nullen",
  "Pasadas de borrado:": "Löschdurchgänge:",
@@ -1092,8 +1091,6 @@
  "Agregar archivos": "Dateien hinzufügen",
  "Total: {v}": "Gesamt: {v}",
  "Vacía: se puede copiar sin borrar.": "Leer: Kopieren ohne Löschen möglich.",
- "NO está vacía: contiene {n} archivo(s) ({v}). Se borrará de forma segura antes de copiar.": "NICHT leer: enthält {n} Datei(en) ({v}). Es wird vor dem Kopieren sicher gelöscht.",
- "No está montada; no se puede revisar su contenido. Se borrará de forma segura antes de copiar.": "Nicht eingehängt; der Inhalt kann nicht geprüft werden. Es wird vor dem Kopieren sicher gelöscht.",
  "No tiene un sistema de archivos reconocible. Se borrará y formateará antes de copiar.": "Kein erkennbares Dateisystem. Es wird vor dem Kopieren gelöscht und formatiert.",
  "Agregue al menos un archivo o carpeta para copiar.": "Fügen Sie mindestens eine Datei oder einen Ordner hinzu.",
  "Los archivos ({v}) no caben en la unidad ({v2}).": "Die Dateien ({v}) passen nicht auf das Laufwerk ({v2}).",
@@ -1159,5 +1156,13 @@
  "Copiar la &dirección del enlace": "&Linkadresse kopieren",
  "Cancelando… la unidad termina de grabar lo pendiente (unos segundos)": "Wird abgebrochen… das Laufwerk schreibt noch Ausstehendes (einige Sekunden)",
  "Cancelado por el usuario. La memoria quedó a medio borrar y sin formato: para usarla, vuelva a hacer la copia de entrega (o formátela).": "Vom Benutzer abgebrochen. Das Laufwerk ist teilweise gelöscht und unformatiert: Führen Sie die Übergabekopie erneut aus (oder formatieren Sie es).",
- "Cancelación pedida por el usuario": "Abbruch vom Benutzer angefordert"
+ "Cancelación pedida por el usuario": "Abbruch vom Benutzer angefordert",
+ "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Sin esta casilla, una unidad con datos solo se formatea (formato rápido). Necesita la contraseña de administrador.": "Überschreibt das GESAMTE Gerät (auch freien Speicher und Gelöschtes), damit nichts wiederhergestellt werden kann; danach werden eine neue Partition und ein neues Dateisystem angelegt. Ohne dieses Kästchen wird ein Laufwerk mit Daten nur formatiert (Schnellformatierung). Erfordert das Administratorpasswort.",
+ "NO está vacía: contiene {n} archivo(s) ({v}). Se formateará antes de copiar.": "NICHT leer: enthält {n} Datei(en) ({v}). Es wird vor dem Kopieren formatiert.",
+ "No está montada; no se puede revisar su contenido. Se formateará antes de copiar.": "Nicht eingehängt; der Inhalt kann nicht geprüft werden. Es wird vor dem Kopieren formatiert.",
+ "Sin borrado seguro se hará un FORMATO RÁPIDO: es más rápido, pero lo que tenía la memoria se podría recuperar con herramientas forenses.": "Ohne sicheres Löschen erfolgt eine SCHNELLFORMATIERUNG: schneller, aber der bisherige Inhalt könnte mit forensischen Werkzeugen wiederhergestellt werden.",
+ "La memoria está vacía: se copiará sin formatear.": "Das Laufwerk ist leer: Es wird ohne Formatieren kopiert.",
+ "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "Das Laufwerk wird FORMATIERT (Schnellformatierung):\n\n{n}  ({dev}, {v})\n\nDer Inhalt geht verloren, könnte aber mit forensischen Werkzeugen wiederhergestellt werden.\n\nFortfahren?",
+ "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "Schnellformatierung (ohne sicheres Löschen): neue Partitionstabelle und Format {fs} „{l}“",
+ "Unidad formateada.": "Laufwerk formatiert."
 }

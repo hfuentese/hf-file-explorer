@@ -85,7 +85,11 @@ class PruebasEntrega(unittest.TestCase):
             dlg = EC.EntregaDialog(None, {"path": "/dev/sdy1", "disk": "/dev/sdy", "size": 1 << 30}, [])
             self.assertFalse(dlg.empty)
             self.assertTrue(dlg.wipe.isChecked())
-            self.assertFalse(dlg.wipe.isEnabled())
+            self.assertTrue(dlg.wipe.isEnabled())          # se puede quitar: formato rápido
+            dlg.wipe.setChecked(False)
+            self.assertTrue(dlg.fs.isEnabled())
+            self.assertFalse(dlg.passes.isEnabled())
+            self.assertIn("FORMATO RÁPIDO", dlg.quick_note.text())
         finally:
             EC.disk_partitions = orig
 

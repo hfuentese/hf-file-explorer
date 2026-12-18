@@ -295,8 +295,8 @@ class EntregaDialog(QDialog):
         wrow.addWidget(self.wipe)
         wrow.addWidget(info_button(_(
             "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía "
-            "se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Si la unidad no está "
-            "vacía, es obligatorio. Necesita la contraseña de administrador."), self))
+            "se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Sin esta casilla, una unidad "
+            "con datos solo se formatea (formato rápido). Necesita la contraseña de administrador."), self))
         wrow.addStretch()
         f2.addRow(wrow)
         self.passes = QSpinBox()
@@ -314,7 +314,11 @@ class EntregaDialog(QDialog):
         self.label = QLineEdit("EVIDENCIA")
         self.label.setMaxLength(11)
         f2.addRow(_("Nombre de la unidad:"), self.label)
-        self.wipe.toggled.connect(lambda on: (self.passes.setEnabled(on), self.fs.setEnabled(on), self.label.setEnabled(on)))
+        self.quick_note = QLabel()
+        self.quick_note.setWordWrap(True)
+        self.quick_note.setStyleSheet("color: #d68910;")
+        f2.addRow(self.quick_note)
+        self.wipe.toggled.connect(self._prep_changed)
         lay.addWidget(g2)
 
         g3 = QGroupBox(_("Hash y verificación"))
@@ -439,19 +443,31 @@ class EntregaDialog(QDialog):
         if mps:
             self.empty = n == 0
             txt = _("Vacía: se puede copiar sin borrar.") if self.empty else \
-                _("NO está vacía: contiene {n} archivo(s) ({v}). Se borrará de forma segura antes de copiar.").format(n=n, v=hsize(size))
+                _("NO está vacía: contiene {n} archivo(s) ({v}). Se formateará antes de copiar.").format(n=n, v=hsize(size))
         elif known:
             self.empty = False
-            txt = _("No está montada; no se puede revisar su contenido. Se borrará de forma segura antes de copiar.")
+            txt = _("No está montada; no se puede revisar su contenido. Se formateará antes de copiar.")
         else:
             self.empty = False
             txt = _("No tiene un sistema de archivos reconocible. Se borrará y formateará antes de copiar.")
         self.dest_lbl.setText(txt)
         self.wipe.setChecked(not self.empty)
-        self.wipe.setEnabled(self.empty)        # obligatorio si no está vacía
-        self.passes.setEnabled(self.wipe.isChecked())
-        self.fs.setEnabled(self.wipe.isChecked())
-        self.label.setEnabled(self.wipe.isChecked())
+        self._prep_changed()
+
+    def _prep_changed(self, *_a):
+        """Con la casilla: borrado seguro + formato. Sin ella: si la unidad tiene algo, formato rápido."""
+        secure = self.wipe.isChecked()
+        fmt = secure or not getattr(self, "empty", True)
+        self.passes.setEnabled(secure)
+        self.fs.setEnabled(fmt)
+        self.label.setEnabled(fmt)
+        if not secure and fmt:
+            self.quick_note.setText(_("Sin borrado seguro se hará un FORMATO RÁPIDO: es más rápido, pero lo que tenía "
+                                      "la memoria se podría recuperar con herramientas forenses."))
+        elif not secure:
+            self.quick_note.setText(_("La memoria está vacía: se copiará sin formatear."))
+        else:
+            self.quick_note.setText("")
 
     # ---------- proceso ----------
     def _event(self, msg):
@@ -473,7 +489,8 @@ class EntregaDialog(QDialog):
             QMessageBox.warning(self, self.TITLE, _("Los archivos ({v}) no caben en la unidad ({v2}).").format(
                 v=hsize(self.total), v2=hsize(self.d.get("size"))))
             return
-        do_wipe = self.wipe.isChecked()
+        do_wipe = self.wipe.isChecked() or not self.empty      # sin la casilla: formato rápido
+        quick = not self.wipe.isChecked()
         fs = self.fs.currentData()
         if do_wipe and not fs:
             QMessageBox.warning(self, self.TITLE, _("Falta el programa para formatear (instale exfatprogs o dosfstools)."))
@@ -483,12 +500,15 @@ class EntregaDialog(QDialog):
             return
         if do_wipe:
             name = self.d.get("label") or self.d.get("model") or self.disk
-            r = QMessageBox.warning(
-                self, self.TITLE,
-                _("Se BORRARÁ TODO el contenido de la unidad:\n\n{n}  ({dev}, {v})\n\n"
-                  "Se sobrescribirá {p} vez/veces completa y se formateará. Lo que tenía no se podrá recuperar.\n\n"
-                  "¿Continuar?").format(n=name, dev=self.disk, v=hsize(self.d.get("size") or 0), p=self.passes.value()),
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if quick:
+                txt = _("Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\n"
+                        "Se perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n"
+                        "¿Continuar?").format(n=name, dev=self.disk, v=hsize(self.d.get("size") or 0))
+            else:
+                txt = _("Se BORRARÁ TODO el contenido de la unidad:\n\n{n}  ({dev}, {v})\n\n"
+                        "Se sobrescribirá {p} vez/veces completa y se formateará. Lo que tenía no se podrá recuperar.\n\n"
+                        "¿Continuar?").format(n=name, dev=self.disk, v=hsize(self.d.get("size") or 0), p=self.passes.value())
+            r = QMessageBox.warning(self, self.TITLE, txt, QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
             if r != QMessageBox.Yes:
                 return
         self.algos_sel, self.srcs = algos, srcs
@@ -513,11 +533,16 @@ class EntregaDialog(QDialog):
         self.start_btn.setEnabled(False)
         self.cancel_btn.setText(_("Cancelar"))
         if do_wipe:
-            passes = self.passes.value()
-            self.preparacion = _("Borrado seguro de todo el dispositivo en {n} pasada(s) ({p}), tabla de particiones "
-                                 "nueva y formato {fs} «{l}»").format(
-                n=passes, p={1: _("ceros"), 2: _("aleatorio y ceros"), 3: _("aleatorio, aleatorio y ceros")}[passes],
-                fs="exFAT" if fs == "exfat" else "FAT32", l=self.label.text() or "EVIDENCIA")
+            passes = 0 if quick else self.passes.value()
+            fsname = "exFAT" if fs == "exfat" else "FAT32"
+            if quick:
+                self.preparacion = _("Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»").format(
+                    fs=fsname, l=self.label.text() or "EVIDENCIA")
+            else:
+                self.preparacion = _("Borrado seguro de todo el dispositivo en {n} pasada(s) ({p}), tabla de particiones "
+                                     "nueva y formato {fs} «{l}»").format(
+                    n=passes, p={1: _("ceros"), 2: _("aleatorio y ceros"), 3: _("aleatorio, aleatorio y ceros")}[passes],
+                    fs=fsname, l=self.label.text() or "EVIDENCIA")
             self._event(_("Preparación: {v}").format(v=self.preparacion))
             for p, _fs, mp in disk_partitions(self.disk):
                 if mp:
@@ -541,7 +566,8 @@ class EntregaDialog(QDialog):
         if r["status"] != "DONE":
             self._fail(_("No se pudo preparar la unidad: {v}").format(v=r.get("error") or r["status"]))
             return
-        self._event(_("Unidad borrada y formateada."))
+        self._event(_("Unidad formateada.") if "--passes" in self.helper.args and
+                    self.helper.args[self.helper.args.index("--passes") + 1] == "0" else _("Unidad borrada y formateada."))
         self.part = r.get("part")
         QTimer.singleShot(1500, self._mount_and_copy)
 

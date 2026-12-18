@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ---
 
+## [1.11.2] — 2026-12-18
+
+### Cambiado
+- **Copia de entrega**: la casilla «Borrar de forma segura» ya se puede quitar. Sin ella, una memoria con datos se **formatea rápido** (tabla de particiones nueva y exFAT/FAT32, sin sobrescribir), con un aviso de que lo anterior podría recuperarse con herramientas forenses. El acta indica cuál preparación se usó.
+
 ## [1.11.1] — 2026-12-18
 
 ### Corregido

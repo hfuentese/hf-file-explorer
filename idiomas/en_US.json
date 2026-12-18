@@ -1077,7 +1077,6 @@
  "Unidad de entrega (destino)": "Delivery drive (destination)",
  "Archivos y carpetas a copiar (origen)": "Files and folders to copy (source)",
  "Borrar de forma segura y formatear antes de copiar": "Securely erase and format before copying",
- "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Si la unidad no está vacía, es obligatorio. Necesita la contraseña de administrador.": "Overwrites the WHOLE device (also free space and deleted data) so nothing it had can be recovered; then creates a new partition and file system. Mandatory if the drive is not empty. Requires the administrator password.",
  " pasada(s)": " pass(es)",
  "1: ceros · 2: aleatorio y ceros · 3: aleatorio, aleatorio y ceros": "1: zeros · 2: random and zeros · 3: random, random and zeros",
  "Pasadas de borrado:": "Erase passes:",
@@ -1092,8 +1091,6 @@
  "Agregar archivos": "Add files",
  "Total: {v}": "Total: {v}",
  "Vacía: se puede copiar sin borrar.": "Empty: it can be copied without erasing.",
- "NO está vacía: contiene {n} archivo(s) ({v}). Se borrará de forma segura antes de copiar.": "NOT empty: it contains {n} file(s) ({v}). It will be securely erased before copying.",
- "No está montada; no se puede revisar su contenido. Se borrará de forma segura antes de copiar.": "Not mounted; its contents cannot be checked. It will be securely erased before copying.",
  "No tiene un sistema de archivos reconocible. Se borrará y formateará antes de copiar.": "No recognizable file system. It will be erased and formatted before copying.",
  "Agregue al menos un archivo o carpeta para copiar.": "Add at least one file or folder to copy.",
  "Los archivos ({v}) no caben en la unidad ({v2}).": "The files ({v}) do not fit on the drive ({v2}).",
@@ -1159,5 +1156,13 @@
  "Copiar la &dirección del enlace": "Copy &Link Location",
  "Cancelando… la unidad termina de grabar lo pendiente (unos segundos)": "Canceling… the drive is finishing writing what is pending (a few seconds)",
  "Cancelado por el usuario. La memoria quedó a medio borrar y sin formato: para usarla, vuelva a hacer la copia de entrega (o formátela).": "Canceled by the user. The drive was left partly erased and unformatted: to use it, run the delivery copy again (or format it).",
- "Cancelación pedida por el usuario": "Cancellation requested by the user"
+ "Cancelación pedida por el usuario": "Cancellation requested by the user",
+ "Sobrescribe TODO el dispositivo (también el espacio libre y lo borrado) para que nada de lo que tenía se pueda recuperar; luego crea una partición y un sistema de archivos nuevos. Sin esta casilla, una unidad con datos solo se formatea (formato rápido). Necesita la contraseña de administrador.": "Overwrites the WHOLE device (also free space and deleted data) so nothing it had can be recovered; then creates a new partition and file system. Without this box, a drive with data is only formatted (quick format). Requires the administrator password.",
+ "NO está vacía: contiene {n} archivo(s) ({v}). Se formateará antes de copiar.": "NOT empty: it contains {n} file(s) ({v}). It will be formatted before copying.",
+ "No está montada; no se puede revisar su contenido. Se formateará antes de copiar.": "Not mounted; its contents cannot be checked. It will be formatted before copying.",
+ "Sin borrado seguro se hará un FORMATO RÁPIDO: es más rápido, pero lo que tenía la memoria se podría recuperar con herramientas forenses.": "Without secure erase a QUICK FORMAT will be done: it is faster, but what the drive had could be recovered with forensic tools.",
+ "La memoria está vacía: se copiará sin formatear.": "The drive is empty: it will be copied without formatting.",
+ "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "The drive will be FORMATTED (quick format):\n\n{n}  ({dev}, {v})\n\nWhat it has will be lost, although it could be recovered with forensic tools.\n\nContinue?",
+ "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "Quick format (no secure erase): new partition table and {fs} format «{l}»",
+ "Unidad formateada.": "Drive formatted."
 }
