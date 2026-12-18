@@ -11,6 +11,10 @@ Lee el ORIGEN en bloques, nunca escribe en él, y calcula los hashes mientras co
 Modos:
   image  --src DISPOSITIVO --dst RUTA_BASE [--split BYTES] --algos md5,sha1,sha256 [--verify]
   clone  --src DISPOSITIVO --dst DISPOSITIVO_DESTINO --algos ... [--verify]
+  wipe   --dst DISPOSITIVO --passes N --fs exfat|vfat --label NOMBRE
+         Borrado seguro de una unidad USB (N pasadas: aleatorio, ceros, aleatorio), nueva tabla de
+         particiones con una partición y sistema de archivos nuevo. Solo acepta unidades USB o extraíbles
+         que no tengan montado el sistema.
 
 Protocolo de salida (una línea por evento, en stdout):
   INFO total=<bytes> bs=<bytes>
@@ -21,6 +25,9 @@ Protocolo de salida (una línea por evento, en stdout):
   VPROG <bytes>                    avance de la verificación
   VHASH <algoritmo> <hex>          hash de la copia (relectura de la imagen o del clon)
   SRC2 <algoritmo> <hex>           hash de una segunda lectura del origen (si --verify)
+  PASS <n> <total> <patron>         inicio de una pasada de borrado (modo wipe)
+  STEP <texto>                     paso del modo wipe (particiones, formato)
+  PART <ruta>                      partición nueva (modo wipe)
   DONE | CANCELLED | ERROR <mensaje>
 Cancelar: escribir «CANCEL» o cerrar la entrada estándar.
 """
@@ -169,19 +176,128 @@ def hash_files(files, algos, bs):
     out("VPROG", done)
     return {a: h.hexdigest() for a, h in hs.items()}
 
+SYSTEM_MOUNTS = ("/", "/boot", "/boot/efi", "/home", "/usr", "/var")
+
+
+def _lsblk(dev, cols):
+    import subprocess
+    r = subprocess.run(["lsblk", "-lnpo", cols, dev], capture_output=True, text=True)
+    return [ln.split(None, len(cols.split(",")) - 1) for ln in r.stdout.splitlines() if ln.strip()]
+
+
+def check_wipe_target(dev):
+    """Solo unidades USB o extraíbles, completas, sin partes del sistema montadas."""
+    import stat as st_
+    if not os.path.exists(dev) or not st_.S_ISBLK(os.stat(dev).st_mode):
+        return "No es un dispositivo de bloques"
+    name = os.path.basename(os.path.realpath(dev))
+    if not os.path.exists(f"/sys/block/{name}"):
+        return "Debe ser la unidad completa (no una partición)"
+    rm = open(f"/sys/block/{name}/removable").read().strip() == "1"
+    tran = ""
+    for row in _lsblk(dev, "NAME,TRAN"):
+        if len(row) > 1 and row[0] == dev:
+            tran = row[1].strip()
+    if not rm and tran != "usb":
+        return "Solo se borran unidades USB o extraíbles"
+    for row in _lsblk(dev, "NAME,MOUNTPOINT"):
+        if len(row) > 1 and row[1].strip() in SYSTEM_MOUNTS:
+            return "La unidad tiene montado el sistema"
+    return ""
+
+
+def wipe(dev, passes, fs, label, bs):
+    import subprocess
+    err = check_wipe_target(dev)
+    if err:
+        out("ERROR", err)
+        return 2
+    for row in _lsblk(dev, "NAME,MOUNTPOINT"):
+        if len(row) > 1 and row[1].strip():
+            subprocess.run(["umount", row[0]], capture_output=True)
+    total = dev_size(dev)
+    out("INFO", f"total={total}", f"bs={bs}")
+    zeros = bytes(bs)
+    plan = {1: ["ceros"], 2: ["aleatorio", "ceros"], 3: ["aleatorio", "aleatorio", "ceros"]}[passes]
+    fd = os.open(dev, os.O_WRONLY)
+    try:
+        for i in range(passes):
+            pat = plan[i]
+            out("PASS", i + 1, passes, pat)
+            os.lseek(fd, 0, os.SEEK_SET)
+            done, last = 0, 0.0
+            while done < total:
+                if CANCEL.is_set():
+                    out("CANCELLED")
+                    return 1
+                n = min(bs, total - done)
+                b = os.urandom(n) if pat == "aleatorio" else (zeros if n == bs else bytes(n))
+                w = os.write(fd, b)
+                done += w
+                now = time.time()
+                if now - last > 0.3:
+                    last = now
+                    out("PROG", done)
+            os.fsync(fd)
+            out("PROG", done)
+    finally:
+        os.close(fd)
+    out("STEP", "particiones")
+    ptype = "7" if fs == "exfat" else "c"
+    r = subprocess.run(["sfdisk", "--wipe", "always", dev], input=f"label: dos\n,,{ptype}\n",
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        out("ERROR", "sfdisk: " + (r.stderr or r.stdout).strip().replace("\n", " ")[:300])
+        return 3
+    subprocess.run(["blockdev", "--rereadpt", dev], capture_output=True)
+    subprocess.run(["udevadm", "settle"], capture_output=True)
+    part = dev + ("p1" if dev[-1].isdigit() else "1")
+    for _i in range(50):
+        if os.path.exists(part):
+            break
+        if _i in (10, 25):
+            subprocess.run(["partx", "-u", dev], capture_output=True)
+            subprocess.run(["udevadm", "settle"], capture_output=True)
+        time.sleep(0.2)
+    if not os.path.exists(part):
+        out("ERROR", "No apareció la partición nueva " + part)
+        return 3
+    out("STEP", "formato")
+    if fs == "exfat":
+        cmd = ["mkfs.exfat", "-L", label[:11], part]
+    else:
+        cmd = ["mkfs.vfat", "-F", "32", "-n", label[:11].upper(), part]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        out("ERROR", cmd[0] + ": " + (r.stderr or r.stdout).strip().replace("\n", " ")[:300])
+        return 3
+    subprocess.run(["udevadm", "settle"], capture_output=True)
+    out("PART", part)
+    out("DONE")
+    return 0
+
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["image", "clone"])
-    ap.add_argument("--src", required=True)
+    ap.add_argument("mode", choices=["image", "clone", "wipe"])
+    ap.add_argument("--src", default="")
     ap.add_argument("--dst", required=True)
     ap.add_argument("--split", type=int, default=0)
     ap.add_argument("--algos", default="md5,sha1,sha256")
     ap.add_argument("--bs", type=int, default=1024 * 1024)
     ap.add_argument("--verify", action="store_true", help="segunda lectura del origen")
+    ap.add_argument("--passes", type=int, default=2)
+    ap.add_argument("--fs", choices=["exfat", "vfat"], default="exfat")
+    ap.add_argument("--label", default="EVIDENCIA")
     a = ap.parse_args()
     threading.Thread(target=watch_stdin, daemon=True).start()
     algos = [x for x in a.algos.split(",") if x]
+    if a.mode == "wipe":
+        try:
+            return wipe(a.dst, max(1, min(3, a.passes)), a.fs, a.label, 4 * 1024 * 1024)
+        except Exception as e:  # noqa
+            out("ERROR", str(e))
+            return 3
     try:
         total = dev_size(a.src)
         out("INFO", f"total={total}", f"bs={a.bs}")

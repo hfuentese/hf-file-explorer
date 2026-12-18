@@ -56,7 +56,7 @@ APP_WEB = "https://hectorfe.com"
 APP_EMAIL = "perito@hectorfe.com"
 APP_REPO = "https://github.com/hfuentese/hf-file-explorer"
 OPUS_THEMES_URL = "https://resource.dopus.com/c/themes/24"
-APP_VERSION = "1.10.3"
+APP_VERSION = "1.11"
 PERITO_DEFAULT = "M.C. Héctor Fuentes Estolano"
 CHUNK = 1024 * 1024
 COPY_CHUNK = 4 * 1024 * 1024
@@ -4892,6 +4892,7 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         A["imaging"] = self._act(m, _("Copia forense bit a bit (imagen o clon)…"), lambda: self.open_imaging(), "Ctrl+Shift+I")
         A["extraction"] = self._act(m, _("Extracción forense de archivos…"), lambda: self.open_extraction(), "Ctrl+Shift+E")
+        A["entrega"] = self._act(m, _("Copia de entrega a USB con cadena de custodia…"), lambda: self.open_entrega(), "Ctrl+Shift+U")
         A["log_general"] = self._act(m, _("Registrar bitácora general de actividad"), self.set_general_log,
                                      checkable=True, checked=self.prefs["log_general"])
         self._act(m, _("Abrir la carpeta de bitácoras y actas"), self.open_log_dir)
@@ -5420,7 +5421,7 @@ de Ubuntu.</p>
                 QTimer.singleShot(300, lambda d=d: self.ask_device_action(d))
             return
         choice = self.disk_choice.get(disk, "lectura")
-        if choice in ("ignorar", "copia"):
+        if choice in ("ignorar", "copia", "entrega"):
             return
         if d["mountpoint"] or d["fstype"] in UNMOUNTABLE_FS:
             if d["fstype"] in UNMOUNTABLE_FS:
@@ -5443,7 +5444,7 @@ de Ubuntu.</p>
         if disk in self.awaiting:
             self.awaiting[disk].append(d)
             return
-        if disk in self.imaging_disks or self.disk_choice.get(disk) == "ignorar":
+        if disk in self.imaging_disks or self.disk_choice.get(disk) in ("ignorar", "entrega"):
             return
         mp = d["mountpoint"]
         self.audit(_("Unidad montada en {mp} ({v}): {v2}").format(mp=mp, v=_('solo lectura') if mount_is_ro(mp) else 'lectura/escritura', v2=usb_label(d)))
@@ -5473,7 +5474,7 @@ de Ubuntu.</p>
     def _ensure_open(self, disk, tries=12):
         """Abre la unidad en cuanto esté montada, aunque se pierda el aviso de montaje
         (por ejemplo, si se volvió a montar en solo lectura entre dos revisiones)."""
-        if self.disk_choice.get(disk) in ("ignorar", "copia") or disk in self.imaging_disks:
+        if self.disk_choice.get(disk) in ("ignorar", "copia", "entrega") or disk in self.imaging_disks:
             return
         opened = False
         for x in (read_usb_devices() or {}).values():
@@ -5559,7 +5560,8 @@ de Ubuntu.</p>
         if dlg.never.isChecked():
             self.prefs["usb_ask"] = False
             self.settings.setValue("pref_usb_ask", False)
-        names = {"lectura": _("Solo lectura"), "extraccion": _("Extracción forense"), "copia": _("Copia forense")}
+        names = {"lectura": _("Solo lectura"), "extraccion": _("Extracción forense"), "copia": _("Copia forense"),
+                 "entrega": _("Copia de entrega con cadena de custodia")}
         if dlg.log_cb.isChecked():
             self.prefs["log_dir"] = dlg.log_dir.text().strip() or self.prefs["log_dir"]
             info = device_details(disk)
@@ -5572,6 +5574,9 @@ de Ubuntu.</p>
         self.audit(_("Opción elegida para {v}: {v2}").format(v=usb_label(d), v2=names[choice]))
         if choice == "copia":
             self.open_imaging(preselect=disk)
+            return
+        if choice == "entrega":
+            QTimer.singleShot(300, lambda: self.open_entrega(d))
             return
         mounted = [x for x in pending if x.get("mountpoint")] or \
             [x for x in (read_usb_devices() or {}).values() if (x.get("disk") or x["path"]) == disk and x["mountpoint"]]
@@ -5599,6 +5604,40 @@ de Ubuntu.</p>
         self.audit(_("Abrió el diálogo de copia forense bit a bit"))
         dlg = ImagingDialog(self, devs, preselect)
         dlg.exec_()
+
+    def open_entrega(self, d=None):
+        """Copia de entrega a una unidad USB con cadena de custodia (borrado seguro, hash, acta)."""
+        if IS_WINDOWS:
+            QMessageBox.information(self, APP_NAME, _("Disponible por ahora solo en Linux; llegará a Windows en una próxima versión."))
+            return
+        from entrega_custodia import EntregaDialog
+        from forense_adquisicion import device_details
+        if d is None:
+            devs = {}
+            for x in (read_usb_devices() or {}).values():
+                devs.setdefault(x.get("disk") or x["path"], x)
+            if not devs:
+                QMessageBox.information(self, APP_NAME, _("Conecte la memoria USB donde va a entregar los archivos."))
+                return
+            if len(devs) == 1:
+                d = list(devs.values())[0]
+            else:
+                labels = [f"{usb_label(x)}  ({k})" for k, x in devs.items()]
+                item, ok = QInputDialog.getItem(self, APP_NAME, _("¿En qué unidad se hará la copia de entrega?"), labels, 0, False)
+                if not ok:
+                    return
+                d = list(devs.values())[labels.index(item)]
+        disk = d.get("disk") or d["path"]
+        info = device_details(disk)
+        dd = dict(d, size=info.get("tamano") or d.get("size") or 0, model=info.get("modelo") or d.get("model"))
+        srcs = []
+        for p in self.active.tab().selected_paths() if self.active.tabs.count() else []:
+            srcs.append(p)
+        if not srcs and self.active.tabs.count():
+            srcs = [self.active.path]
+        self.audit(_("Abrió la copia de entrega con cadena de custodia hacia {v}").format(v=usb_label(d)))
+        EntregaDialog(self, dd, srcs).exec_()
+        self.refresh_locks()
 
     def open_extraction(self, disk=None, source=None):
         if IS_WINDOWS:
@@ -5732,17 +5771,22 @@ de Ubuntu.</p>
         elif warn:
             QMessageBox.warning(self, title, msg)
 
-    def show_window(self):
+    def show_window(self, startup_id=""):
+        """Trae la ventana al frente (también si estaba minimizada, oculta en la bandeja o
+        detrás de otras ventanas)."""
         if self.isMinimized():
             self.showNormal()
         self.show()
+        self.setWindowState((self.windowState() & ~Qt.WindowMinimized) | Qt.WindowActive)
         self.raise_()
         self.activateWindow()
+        if not IS_WINDOWS:
+            plat.bring_to_front(int(self.winId()), startup_id)
 
     def handle_message(self, msg):
-        parts = msg.split("\t", 1)
+        parts = msg.split("\t")
         if parts[0] == "show":
-            self.show_window()
+            self.show_window(parts[2] if len(parts) > 2 else "")
             if len(parts) > 1 and os.path.isdir(parts[1]):
                 self.active.tab().navigate(parts[1])
 
@@ -6282,6 +6326,8 @@ de Ubuntu.</p>
                 lambda _, d=d: self.open_extraction(disk=d.get("disk") or d["path"], source=d["mountpoint"]))
             sub.addAction(_("Copia forense bit a bit…")).triggered.connect(
                 lambda _, d=d: self.open_imaging(preselect=d.get("disk") or d["path"]))
+            sub.addAction(_("Copia de entrega A esta unidad (cadena de custodia)…")).triggered.connect(
+                lambda _, d=d: self.open_entrega(d))
             sub.addSeparator()
             sub.addAction(_("Desmontar")).triggered.connect(lambda _, d=d: self.usb_unmount(d))
             sub.addAction(_("Expulsar (desmontar y apagar)")).triggered.connect(lambda _, d=d: self.usb_unmount(d, True))
@@ -6289,6 +6335,8 @@ de Ubuntu.</p>
             sub.addAction(_("Montar en solo lectura")).triggered.connect(lambda _, d=d: self.usb_mount_ro(d))
             sub.addAction(_("Copia forense bit a bit…")).triggered.connect(
                 lambda _, d=d: self.open_imaging(preselect=d.get("disk") or d["path"]))
+            sub.addAction(_("Copia de entrega A esta unidad (cadena de custodia)…")).triggered.connect(
+                lambda _, d=d: self.open_entrega(d))
         else:
             a = sub.addAction(_("No se puede montar aquí ({v})").format(v=d['fstype']))
             a.setEnabled(False)
@@ -6708,7 +6756,14 @@ def main():
     if sock.waitForConnected(500):
         # Ya hay una instancia abierta: pedirle que se muestre y salir
         if not background:
-            sock.write(("show\t" + (os.path.abspath(start[0]) if start else "")).encode())
+            if IS_WINDOWS:
+                try:      # permite que la ventana ya abierta pase al frente
+                    import ctypes
+                    ctypes.windll.user32.AllowSetForegroundWindow(-1)
+                except Exception:
+                    pass
+            token = os.environ.get("DESKTOP_STARTUP_ID") or os.environ.get("XDG_ACTIVATION_TOKEN") or ""
+            sock.write(("show\t" + (os.path.abspath(start[0]) if start else "") + "\t" + token).encode())
             sock.flush()
             sock.waitForBytesWritten(1000)
         sock.disconnectFromServer()

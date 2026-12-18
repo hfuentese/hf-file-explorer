@@ -59,6 +59,9 @@
   </replaces>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.11" date="2026-12-17">
+      <description><p>Copia de entrega a memoria USB con cadena de custodia: borrado seguro, copia con fechas conservadas, hashes verificados y acta en la memoria y en el origen. Explicaciones de opciones con el botón de información. La ventana ya abierta pasa al frente al abrir el programa otra vez.</p></description>
+    </release>
     <release version="1.10.3" date="2026-12-15">
       <description><p>Nueva ventana de progreso al copiar o mover: gráfica de velocidad, avance por archivo, tiempo restante, lista de archivos con su estado y aviso cuando la unidad deja de responder.</p></description>
     </release>

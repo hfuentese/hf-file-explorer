@@ -177,3 +177,94 @@ def resource_dirs(module_file):
     if meipass:
         dirs.insert(0, meipass)
     return dirs
+
+
+def bring_to_front(win_id, startup_id=""):
+    """Pone al frente una ventana ya abierta cuando se intenta abrir el programa otra vez.
+    En Linux (X11/XWayland) pide la activación al gestor de ventanas como lo hace un panel
+    o la barra de tareas (_NET_ACTIVE_WINDOW con origen «pager»), que GNOME sí respeta;
+    así no aparece el aviso «HF File Explorer está listo». En Windows no hace nada aquí:
+    la segunda instancia ya autorizó el cambio con AllowSetForegroundWindow."""
+    if IS_WINDOWS or sys.platform == "darwin":
+        return False
+    try:
+        import ctypes
+        import ctypes.util
+        lib = ctypes.util.find_library("X11")
+        if not lib or not os.environ.get("DISPLAY"):
+            return False
+        x = ctypes.cdll.LoadLibrary(lib)
+        x.XOpenDisplay.restype = ctypes.c_void_p
+        x.XOpenDisplay.argtypes = [ctypes.c_char_p]
+        x.XInternAtom.restype = ctypes.c_ulong
+        x.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+        x.XDefaultRootWindow.restype = ctypes.c_ulong
+        x.XDefaultRootWindow.argtypes = [ctypes.c_void_p]
+        x.XSendEvent.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_long, ctypes.c_void_p]
+        x.XFlush.argtypes = [ctypes.c_void_p]
+        x.XCloseDisplay.argtypes = [ctypes.c_void_p]
+        x.XRaiseWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+        x.XMapRaised.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+
+        class XClientMessageEvent(ctypes.Structure):
+            _fields_ = [("type", ctypes.c_int), ("serial", ctypes.c_ulong), ("send_event", ctypes.c_int),
+                        ("display", ctypes.c_void_p), ("window", ctypes.c_ulong), ("message_type", ctypes.c_ulong),
+                        ("format", ctypes.c_int), ("data", ctypes.c_long * 5)]
+
+        class XEvent(ctypes.Union):
+            _fields_ = [("xclient", XClientMessageEvent), ("pad", ctypes.c_long * 24)]
+
+        dpy = x.XOpenDisplay(None)
+        if not dpy:
+            return False
+        try:
+            ts = 0
+            if "_TIME" in startup_id:
+                try:
+                    ts = int(startup_id.rsplit("_TIME", 1)[1].split("_")[0])
+                except ValueError:
+                    ts = 0
+            root = x.XDefaultRootWindow(dpy)
+            ev = XEvent()
+            ev.xclient.type = 33                      # ClientMessage
+            ev.xclient.send_event = 1
+            ev.xclient.display = dpy
+            ev.xclient.window = int(win_id)
+            ev.xclient.message_type = x.XInternAtom(dpy, b"_NET_ACTIVE_WINDOW", 0)
+            ev.xclient.format = 32
+            ev.xclient.data[0] = 2                    # origen: «pager» (como la barra de tareas)
+            ev.xclient.data[1] = ts
+            ev.xclient.data[2] = 0
+            mask = (1 << 20) | (1 << 19)              # SubstructureRedirect | SubstructureNotify
+            if startup_id:
+                # Termina el aviso de inicio de la segunda instancia (el «cargando…» del lanzador)
+                x.XCreateSimpleWindow.restype = ctypes.c_ulong
+                x.XCreateSimpleWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int,
+                                                  ctypes.c_uint, ctypes.c_uint, ctypes.c_uint, ctypes.c_ulong,
+                                                  ctypes.c_ulong]
+                x.XDestroyWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+                tmp = x.XCreateSimpleWindow(dpy, root, -100, -100, 1, 1, 0, 0, 0)
+                msg = ('remove: ID="' + startup_id.replace('"', '') + '"').encode() + b"\0"
+                begin = x.XInternAtom(dpy, b"_NET_STARTUP_INFO_BEGIN", 0)
+                more = x.XInternAtom(dpy, b"_NET_STARTUP_INFO", 0)
+                for i in range(0, len(msg), 20):
+                    sev = XEvent()
+                    sev.xclient.type = 33
+                    sev.xclient.send_event = 1
+                    sev.xclient.display = dpy
+                    sev.xclient.window = tmp
+                    sev.xclient.message_type = begin if i == 0 else more
+                    sev.xclient.format = 8
+                    chunk = msg[i:i + 20].ljust(20, b"\0")
+                    ctypes.memmove(ctypes.addressof(sev.xclient.data), chunk, 20)
+                    x.XSendEvent(dpy, root, 0, 1 << 22, ctypes.byref(sev))   # PropertyChangeMask
+                x.XFlush(dpy)
+                x.XDestroyWindow(dpy, tmp)
+            x.XMapRaised(dpy, int(win_id))
+            x.XSendEvent(dpy, root, 0, mask, ctypes.byref(ev))
+            x.XFlush(dpy)
+            return True
+        finally:
+            x.XCloseDisplay(dpy)
+    except Exception:
+        return False

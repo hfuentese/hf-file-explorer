@@ -5,6 +5,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ---
 
+## [1.11] — 2026-12-17
+
+### Agregado
+- **Copia de entrega con cadena de custodia** (nueva opción al conectar una unidad, *Herramientas forenses* Ctrl+Shift+U y clic derecho en la unidad): copia archivos A una memoria USB para entregar evidencia. Si la memoria no está vacía, la borra de forma segura (1 a 3 pasadas sobre todo el dispositivo) y la formatea en exFAT o FAT32; copia sin modificar el origen, conservando fechas y horas; calcula el hash de cada archivo al copiarlo y verifica cada copia; graba manifiesto, hashes, acta y bitácora en la memoria y en la carpeta de origen. Vea [Copia de entrega](Copia-y-extracción-forense#copia-de-entrega-con-cadena-de-custodia).
+
+### Cambiado
+- Diálogo **«Unidad conectada»** más limpio: la explicación de cada opción aparece al dejar el mouse encima o con el botón azul **ⓘ**.
+- Si se intenta abrir el programa cuando ya está abierto, la ventana existente **pasa al frente** (también si estaba minimizada o en la bandeja), sin el aviso de «está listo».
+
 ## [1.10.3] — 2026-12-15
 
 ### Agregado

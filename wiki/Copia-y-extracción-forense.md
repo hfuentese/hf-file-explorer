@@ -19,6 +19,9 @@ Cuando conecta una memoria USB, un disco externo, un CD/DVD o una tarjeta, el pr
 1. **Solo lectura — explorar la unidad protegida.** La unidad se abre en una pestaña con 🔒. Si no estaba montada, el programa la monta en solo lectura.
 2. **Extracción forense — copiar los archivos con hash.** Abre la unidad protegida (montándola en solo lectura si no estaba montada) y abre el diálogo de extracción.
 3. **Copia forense — imagen bit a bit del dispositivo completo.** Abre el diálogo de copia forense, sin abrir la unidad en un panel.
+4. **Copia de entrega — copiar archivos A esta unidad con cadena de custodia.** Usa la unidad recién conectada como **destino** para entregar evidencia. Vea [Copia de entrega con cadena de custodia](#copia-de-entrega-con-cadena-de-custodia).
+
+La explicación de cada opción aparece al dejar el mouse encima unos segundos o al presionar el botón azul **ⓘ** junto a ella.
 
 Opciones del mismo diálogo:
 
@@ -32,6 +35,20 @@ Las dos operaciones también se abren desde el menú:
 
 - *Herramientas forenses → Copia forense bit a bit…* (Ctrl+Shift+I) y *Extracción forense de archivos…* (Ctrl+Shift+E);
 - *Unidades → (unidad) → Copia forense / Extracción forense*.
+
+## Copia de entrega con cadena de custodia
+
+![Copia de entrega](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/copia_entrega.png)
+
+Sirve para **entregar evidencia en una memoria USB** (por ejemplo, al juzgado o a una de las partes) con su cadena de custodia. Se abre al elegir la opción 4 al conectar la memoria, con *Herramientas forenses → Copia de entrega a USB con cadena de custodia…* (Ctrl+Shift+U) o con clic derecho en la unidad → *Copia de entrega A esta unidad*.
+
+1. **Origen**: de forma predeterminada, lo seleccionado en el panel activo (o su carpeta). Puede agregar o quitar archivos y carpetas.
+2. **Preparación de la unidad**: si la memoria **no está vacía**, el borrado seguro es **obligatorio**. Se sobrescribe **todo el dispositivo** (también el espacio libre y lo borrado) en 1, 2 o 3 pasadas (2 de forma predeterminada: aleatorio y ceros), se crea una tabla de particiones nueva y se formatea en **exFAT** (recomendado: admite archivos de más de 4 GB) o **FAT32**. Pide la contraseña de administrador. Solo se permiten unidades USB o extraíbles, nunca el disco del sistema.
+3. **Copia**: el origen solo se lee (O_NOATIME), no se modifica. El hash de cada archivo (MD5 y SHA-256; SHA-1 opcional) se calcula **al momento de copiarlo**. Cada copia conserva la **fecha y hora de modificación y de último acceso** del original y se **verifica releyéndola** de la memoria.
+4. **Registro**: se crea la carpeta `CADENA_DE_CUSTODIA_<fecha>` con el manifiesto (`manifiesto_hashes.csv`), `hashes.md5`, `hashes.sha256`, el acta (`acta_entrega.html` y `.txt`), la bitácora y el sello `hashes_documentos.sha256`. Se graba **en la memoria y en la carpeta de donde se copiaron los archivos**. Si el origen está protegido o es de solo lectura, la segunda copia queda en la carpeta de bitácoras.
+5. Al terminar: **Abrir la unidad**, **Ver acta** y **Expulsar la unidad**.
+
+Cualquiera puede comprobar la memoria con `sha256sum -c CADENA_DE_CUSTODIA_<fecha>/hashes.sha256` desde la raíz de la memoria.
 
 ## Copia forense bit a bit
 

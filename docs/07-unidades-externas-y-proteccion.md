@@ -15,7 +15,7 @@ Los discos internos del equipo no se tratan como unidades externas.
 
 ## Qué pasa al conectar una unidad
 
-De forma predeterminada, primero aparece el diálogo **«Unidad conectada»**, que pregunta si quiere **solo lectura**, **extracción forense** o **copia forense bit a bit**, y si desea **registrar una bitácora**. Vea [Copia forense, extracción forense, actas y bitácoras](11-adquisicion-forense-y-bitacoras.md).
+De forma predeterminada, primero aparece el diálogo **«Unidad conectada»**, que pregunta si quiere **solo lectura**, **extracción forense**, **copia forense bit a bit** o **copia de entrega con cadena de custodia** (copiar archivos A la unidad), y si desea **registrar una bitácora**. Vea [Copia forense, extracción forense, actas y bitácoras](11-adquisicion-forense-y-bitacoras.md).
 
 Con **Solo lectura** (o si desactivó la pregunta):
 

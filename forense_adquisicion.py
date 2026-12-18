@@ -260,6 +260,13 @@ def write_acta(folder, d):
         row(_("Bytes leídos del origen"), f"{d['bytes_copiados']:,}".replace(",", " ") + f" ({hsize(d['bytes_copiados'])})")
     sec(_("Destino"))
     row(_("Destino"), d.get("destino"))
+    if d.get("dispositivo_destino"):
+        for line in device_text(d["dispositivo_destino"]).splitlines():
+            if ":" in line and not line.startswith("  "):
+                k, v = line.split(":", 1)
+                row(k.strip(), v.strip())
+    row(_("Preparación de la unidad"), d.get("preparacion"))
+    row(_("Fechas y horas"), d.get("fechas"))
     for i, s in enumerate(d.get("segmentos", []), 1):
         row(_("Segmento {i}").format(i=i), s)
     if d.get("archivos") is not None:
@@ -282,7 +289,8 @@ def write_acta(folder, d):
     row(_("Errores"), d.get("errores_txt"))
     row(_("Bitácora"), d.get("bitacora"))
 
-    txt = [_("ACTA DE ADQUISICIÓN FORENSE"), "=" * 60]
+    titulo_txt = d.get("titulo") or _("Acta de adquisición forense")
+    txt = [titulo_txt.upper(), "=" * 60]
     body = []
     for k, v in rows:
         if k == "__SEC__":
@@ -292,7 +300,7 @@ def write_acta(folder, d):
             txt.append(f"{k}: {v}")
             mono = " class='h'" if any(a in k for a in ("MD5", "SHA")) else ""
             body.append(_("<tr><td class='k'>{v}</td><td{mono}>{v2}</td></tr>").format(v=e(k), mono=mono, v2=e(v)))
-    titulo = e(_("Acta de adquisición forense"))
+    titulo = e(titulo_txt)
     lang = i18n.current.split("_")[0]
     doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><title>{titulo}</title>
 <style>body{{font-family:Arial,sans-serif;font-size:12px;margin:24px}}h1{{font-size:18px}}
@@ -302,8 +310,9 @@ td.h{{font-family:monospace;word-break:break-all}}</style></head><body>
 <h1>{titulo}</h1><table>{''.join(body)}</table>
 <p style="margin-top:28px">_______________________________<br>{e(d['caso'].get('perito', ''))}<br>{e(_("Perito"))}</p>
 </body></html>"""
-    hp = os.path.join(folder, "acta_adquisicion.html")
-    tp = os.path.join(folder, "acta_adquisicion.txt")
+    base = d.get("nombre_archivo") or "acta_adquisicion"
+    hp = os.path.join(folder, base + ".html")
+    tp = os.path.join(folder, base + ".txt")
     with open(hp, "w", encoding="utf-8") as f:
         f.write(doc)
     with open(tp, "w", encoding="utf-8") as f:
@@ -366,7 +375,20 @@ class HelperWorker(QThread):
                 r["total"] = int(kv.get("total", 0))
                 self.event.emit(_("Tamaño del origen: {v:,} bytes").format(v=r['total']).replace(",", " "))
             elif tag == "PROG":
-                self.progress.emit(_("Copiando"), int(p[1]), r["total"])
+                self.progress.emit(r.get("phase") or _("Copiando"), int(p[1]), r["total"])
+            elif tag == "PASS":
+                pats = {"aleatorio": _("datos aleatorios"), "ceros": _("ceros")}
+                r["phase"] = _("Borrado seguro: pasada {i} de {n} ({p})").format(i=p[1], n=p[2], p=pats.get(p[3], p[3]))
+                self.event.emit(r["phase"])
+                self.progress.emit(r["phase"], 0, r["total"])
+            elif tag == "STEP":
+                steps = {"particiones": _("Creando la tabla de particiones…"), "formato": _("Formateando la unidad…")}
+                r["phase"] = steps.get(p[1], p[1])
+                self.event.emit(r["phase"])
+                self.progress.emit(r["phase"], r["total"], r["total"])
+            elif tag == "PART":
+                r["part"] = p[1]
+                self.event.emit(_("Partición nueva: {v}").format(v=p[1]))
             elif tag == "VPROG":
                 v = int(p[1])
                 if v < last_v:
@@ -536,6 +558,37 @@ class BurnWorker(QThread):
         self.finished_ok.emit(True, _("Disco grabado y verificado."))
 
 
+def info_button(text, parent=None):
+    """Botón redondo azul con una «i» blanca: muestra la explicación al presionarlo
+    (y también al dejar el mouse encima)."""
+    from PyQt5.QtWidgets import QToolButton, QToolTip
+    from PyQt5.QtGui import QPixmap, QPainter, QColor, QIcon, QFont
+    from PyQt5.QtCore import QPoint, QRect, QSize
+    b = QToolButton(parent)
+    pm = QPixmap(40, 40)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor("#1a73e8"))
+    p.drawEllipse(1, 1, 38, 38)
+    f = QFont("Serif")
+    f.setPixelSize(28)
+    f.setBold(True)
+    p.setFont(f)
+    p.setPen(QColor("#ffffff"))
+    p.drawText(QRect(0, 0, 40, 40), Qt.AlignCenter, "i")
+    p.end()
+    b.setIcon(QIcon(pm))
+    b.setIconSize(QSize(18, 18))
+    b.setAutoRaise(True)
+    b.setCursor(Qt.PointingHandCursor)
+    tip = f"<p style='max-width:420px'>{html.escape(text)}</p>"
+    b.setToolTip(tip)
+    b.clicked.connect(lambda: QToolTip.showText(b.mapToGlobal(QPoint(b.width(), b.height())), tip, b, QRect(), 15000))
+    return b
+
+
 # ======================================================================================
 # Diálogo al conectar una unidad
 # ======================================================================================
@@ -545,7 +598,7 @@ class DeviceActionDialog(QDialog):
     def __init__(self, parent, d, log_dir):
         super().__init__(parent)
         self.setWindowTitle(_("Unidad conectada"))
-        self.setMinimumWidth(700)
+        self.setMinimumWidth(780)
         lay = QVBoxLayout(self)
         name = d.get("label") or d.get("model") or os.path.basename(d["path"])
         title = QLabel(f"{d.get('kind', _('Unidad externa'))}: {name}")
@@ -569,19 +622,24 @@ class DeviceActionDialog(QDialog):
                 ("copia", _("Copia forense — imagen bit a bit del dispositivo completo"),
                  _("Adquisición física: copia sector por sector todo el dispositivo (incluye espacio libre y "
                  "archivos borrados) a una imagen .dd o a otro dispositivo, con hash del origen y de la copia, "
-                 "acta y bitácora."))]
+                 "acta y bitácora.")),
+                ("entrega", _("Copia de entrega — copiar archivos A esta unidad con cadena de custodia"),
+                 _("Para entregar evidencia en esta unidad: si no está vacía, la borra de forma segura (2 o 3 "
+                 "pasadas) y la formatea; después copia los archivos que usted elija conservando sus fechas y "
+                 "horas, calcula el hash de cada archivo al copiarlo, verifica la copia y guarda el archivo de "
+                 "hashes y el acta en esta unidad y en la carpeta de donde se copiaron."))]
         for i, (key, title, desc) in enumerate(opts):
+            row = QHBoxLayout()
             rb = QRadioButton(title)
             rb.setProperty("key", key)
+            rb.setToolTip(f"<p style='max-width:420px'>{html.escape(desc)}</p>")
             if i == 0:
                 rb.setChecked(True)
             self.group.addButton(rb, i)
-            lay.addWidget(rb)
-            dl = QLabel(_("<small>{v}</small>").format(v=html.escape(desc)))
-            dl.setWordWrap(True)
-            dl.setContentsMargins(24, 0, 0, 6)
-            dl.setMinimumHeight(dl.heightForWidth(640) + 4)
-            lay.addWidget(dl)
+            row.addWidget(rb)
+            row.addWidget(info_button(desc, self))
+            row.addStretch()
+            lay.addLayout(row)
         sep = QFrame()
         sep.setFrameShape(QFrame.HLine)
         lay.addWidget(sep)

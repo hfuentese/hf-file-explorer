@@ -10,7 +10,7 @@ SHARE="$B/usr/share/$PKG"
 install -d "$B/DEBIAN" "$B/usr/bin" "$SHARE/idiomas" "$B/usr/share/applications" \
            "$B/usr/share/metainfo" "$B/usr/share/icons/hicolor/scalable/apps" \
            "$B/usr/share/doc/$PKG" "$B/usr/share/man/man1"
-install -m 644 "$DIR/HFFileExplorer.py" "$DIR/i18n.py" "$DIR/plataforma.py" "$DIR/temas.py" "$DIR/iconos_ui.py" "$DIR/certificacion_core.py" "$DIR/certificacion_hash.py" \
+install -m 644 "$DIR/HFFileExplorer.py" "$DIR/i18n.py" "$DIR/plataforma.py" "$DIR/temas.py" "$DIR/iconos_ui.py" "$DIR/entrega_custodia.py" "$DIR/certificacion_core.py" "$DIR/certificacion_hash.py" \
                "$DIR/forense_adquisicion.py" "$DIR/hf-file-explorer.svg" "$SHARE/"
 install -m 755 "$DIR/adquisicion_helper.py" "$SHARE/"
 install -m 644 "$DIR"/idiomas/*.json "$SHARE/idiomas/"
@@ -49,7 +49,7 @@ Depends: python3, python3-pyqt5, libqt5svg5
 Provides: explorador-forense, explorador-dual
 Conflicts: explorador-forense, explorador-dual
 Replaces: explorador-forense, explorador-dual
-Recommends: udisks2, xorriso, qttranslations5-l10n, libimage-exiftool-perl, pkexec | policykit-1
+Recommends: udisks2, xorriso, qttranslations5-l10n, libimage-exiftool-perl, pkexec | policykit-1, exfatprogs, dosfstools, fdisk
 Suggests: fonts-noto-cjk
 Maintainer: M.C. Hector Fuentes Estolano <perito@hectorfe.com>
 Homepage: https://github.com/hfuentese/hf-file-explorer

@@ -31,6 +31,7 @@ Un explorador de archivos de doble panel, inspirado en Directory Opus, que adem�
 - 🔍 **Al conectar una unidad** te pregunta qué hacer: solo explorar, **extraer los archivos con hash** o hacer una **copia exacta bit a bit** (imagen `.dd` o clon), con acta y bitácora.
 - 🗂 **Dos paneles con pestañas** y paneles que se mueven a donde quieras: Favoritos, Carpetas, Visor, Propiedades, Metadatos y Hash.
 - 🔐 Editor de permisos, metadatos internos (exiftool) y aviso cuando la extensión de un archivo no coincide con su contenido.
+- 📦 **Copia de entrega con cadena de custodia**: borra de forma segura la memoria USB de entrega, copia conservando fechas y horas, calcula y verifica hashes y graba el acta en la memoria y en el origen.
 - 💽 **Panel Unidades**: tus memorias USB, discos y CD/DVD siempre a la vista; un clic y se abren.
 - 🎨 **10 idiomas y temas**: claro, oscuro, Windows 11, Dracula, Nord, alto contraste… y puedes **importar temas de Directory Opus** (.dlt) o crear los tuyos.
 
@@ -56,10 +57,10 @@ El programa usa el idioma del sistema. Para cambiarlo: **Ver → 🌐 Idioma / L
 **Ubuntu / Linux**
 
 ```bash
-sudo apt install ./hf-file-explorer_1.10.3_all.deb
+sudo apt install ./hf-file-explorer_1.11_all.deb
 ```
 
-**Windows 10 / 11** — descargue `hf-file-explorer_1.10.3_windows_setup.exe` y ábralo. Se instala solo para su usuario (no pide permisos de administrador). Vea [qué funciona en Windows](docs/13-windows.md).
+**Windows 10 / 11** — descargue `hf-file-explorer_1.11_windows_setup.exe` y ábralo. Se instala solo para su usuario (no pide permisos de administrador). Vea [qué funciona en Windows](docs/13-windows.md).
 
 Descargue el `.deb` o el instalador de Windows de la [**última versión**](https://github.com/hfuentese/hf-file-explorer/releases/latest). Si tenía instalado *Explorador Forense* o *Explorador Dual Forense*, este paquete lo reemplaza y conserva su configuración y favoritos; los comandos anteriores siguen funcionando.
 
