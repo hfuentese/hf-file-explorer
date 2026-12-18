@@ -45,11 +45,11 @@ Section: utils
 Priority: optional
 Architecture: all
 Installed-Size: $SIZE
-Depends: python3, python3-pyqt5, libqt5svg5
+Depends: python3, python3-pyqt5, libqt5svg5, qttranslations5-l10n
 Provides: explorador-forense, explorador-dual
 Conflicts: explorador-forense, explorador-dual
 Replaces: explorador-forense, explorador-dual
-Recommends: udisks2, xorriso, qttranslations5-l10n, libimage-exiftool-perl, pkexec | policykit-1, exfatprogs, dosfstools, fdisk
+Recommends: udisks2, xorriso, libimage-exiftool-perl, pkexec | policykit-1, exfatprogs, dosfstools, fdisk
 Suggests: fonts-noto-cjk
 Maintainer: M.C. Hector Fuentes Estolano <perito@hectorfe.com>
 Homepage: https://github.com/hfuentese/hf-file-explorer

@@ -56,7 +56,7 @@ APP_WEB = "https://hectorfe.com"
 APP_EMAIL = "perito@hectorfe.com"
 APP_REPO = "https://github.com/hfuentese/hf-file-explorer"
 OPUS_THEMES_URL = "https://resource.dopus.com/c/themes/24"
-APP_VERSION = "1.11"
+APP_VERSION = "1.11.1"
 PERITO_DEFAULT = "M.C. Héctor Fuentes Estolano"
 CHUNK = 1024 * 1024
 COPY_CHUNK = 4 * 1024 * 1024
@@ -851,7 +851,7 @@ class UsbMonitor(QObject):
 
 
 class SizeWorker(QThread):
-    result = pyqtSignal(int, int, int)
+    result = pyqtSignal("qint64", "qint64", "qint64")
 
     def __init__(self, paths):
         super().__init__()
@@ -3038,7 +3038,7 @@ class ExifWorker(QThread):
 
 
 class SingleHashWorker(QThread):
-    progress = pyqtSignal(int, int)
+    progress = pyqtSignal("qint64", "qint64")
     result = pyqtSignal(int, dict)
 
     def __init__(self, token, path, algos):

@@ -57,10 +57,10 @@ El programa usa el idioma del sistema. Para cambiarlo: **Ver → 🌐 Idioma / L
 **Ubuntu / Linux**
 
 ```bash
-sudo apt install ./hf-file-explorer_1.11_all.deb
+sudo apt install ./hf-file-explorer_1.11.1_all.deb
 ```
 
-**Windows 10 / 11** — descargue `hf-file-explorer_1.11_windows_setup.exe` y ábralo. Se instala solo para su usuario (no pide permisos de administrador). Vea [qué funciona en Windows](docs/13-windows.md).
+**Windows 10 / 11** — descargue `hf-file-explorer_1.11.1_windows_setup.exe` y ábralo. Se instala solo para su usuario (no pide permisos de administrador). Vea [qué funciona en Windows](docs/13-windows.md).
 
 Descargue el `.deb` o el instalador de Windows de la [**última versión**](https://github.com/hfuentese/hf-file-explorer/releases/latest). Si tenía instalado *Explorador Forense* o *Explorador Dual Forense*, este paquete lo reemplaza y conserva su configuración y favoritos; los comandos anteriores siguen funcionando.
 

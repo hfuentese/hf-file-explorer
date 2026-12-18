@@ -335,7 +335,7 @@ def seal_documents(folder, files):
 # ======================================================================================
 class HelperWorker(QThread):
     """Ejecuta adquisicion_helper.py (con pkexec si hace falta) y traduce su salida."""
-    progress = pyqtSignal(str, int, int)     # fase, bytes, total
+    progress = pyqtSignal(str, "qint64", "qint64")     # fase, bytes, total (más de 2 GB)
     event = pyqtSignal(str)
     finished_ok = pyqtSignal(dict)
 
@@ -425,7 +425,7 @@ class HelperWorker(QThread):
 
 
 class ExtractWorker(QThread):
-    progress = pyqtSignal(int, int, str)
+    progress = pyqtSignal("qint64", "qint64", str)
     event = pyqtSignal(str)
     finished_ok = pyqtSignal(dict)
 
@@ -931,6 +931,9 @@ class ImagingDialog(QDialog):
         if self.worker and self.worker.isRunning():
             if QMessageBox.question(self, self.TITLE, _("¿Cancelar la copia forense en curso?")) == QMessageBox.Yes:
                 self.worker.cancel()
+                self.cancel_btn.setEnabled(False)
+                self.cancel_btn.setText(_("Cancelando…"))
+                self.prog.phase.setText(_("Cancelando… la unidad termina de grabar lo pendiente (unos segundos)"))
             return
         if self.burn and self.burn.isRunning():
             return
@@ -1082,6 +1085,7 @@ class ImagingDialog(QDialog):
             self.audit.log(msg)
 
     def _done(self, r):
+        self.cancel_btn.setEnabled(True)
         dur = time.time() - self.t0
         ok_copy = r["status"] == "DONE" and r["hash"] and all(r["hash"].get(a) == r["vhash"].get(a) for a in r["hash"])
         ok_src2 = (not r["src2"]) or all(r["hash"].get(a) == r["src2"].get(a) for a in r["hash"])
@@ -1291,6 +1295,9 @@ class ExtractionDialog(QDialog):
         if self.worker and self.worker.isRunning():
             if QMessageBox.question(self, self.TITLE, _("¿Cancelar la extracción en curso?")) == QMessageBox.Yes:
                 self.worker.cancel()
+                self.cancel_btn.setEnabled(False)
+                self.cancel_btn.setText(_("Cancelando…"))
+                self.prog.phase.setText(_("Cancelando… la unidad termina de grabar lo pendiente (unos segundos)"))
             return
         if self.burn and self.burn.isRunning():
             return
@@ -1367,6 +1374,7 @@ class ExtractionDialog(QDialog):
             self.audit.log(msg)
 
     def _done(self, r):
+        self.cancel_btn.setEnabled(True)
         dur = time.time() - self.t0
         rows, errors = r["rows"], r["errors"]
         man = os.path.join(self.out_dir, "manifiesto_hashes.csv")

@@ -234,6 +234,13 @@ def wipe(dev, passes, fs, label, bs):
                 b = os.urandom(n) if pat == "aleatorio" else (zeros if n == bs else bytes(n))
                 w = os.write(fd, b)
                 done += w
+                if done % (64 * 1024 * 1024) < w:
+                    # Se graba en la unidad cada 64 MB: el avance es el real y cancelar es inmediato
+                    os.fdatasync(fd)
+                    try:
+                        os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+                    except (AttributeError, OSError):
+                        pass
                 now = time.time()
                 if now - last > 0.3:
                     last = now
@@ -319,8 +326,15 @@ def main():
                 out("ERROR", "El dispositivo de destino es más pequeño que el origen")
                 return 2
             fo = os.open(a.dst, os.O_WRONLY)
+            written = [0]
+
+            def sink(b):
+                os.write(fo, b)
+                written[0] += len(b)
+                if written[0] % (64 * 1024 * 1024) < len(b):
+                    os.fdatasync(fo)          # avance real y cancelación inmediata
             try:
-                res = read_stream(a.src, total, a.bs, algos, sink=lambda b: os.write(fo, b))
+                res = read_stream(a.src, total, a.bs, algos, sink=sink)
                 os.fsync(fo)
             finally:
                 os.close(fo)

@@ -104,7 +104,7 @@ def open_noatime(p):
 
 class CustodyCopyWorker(QThread):
     """Copia archivos y carpetas a la unidad de entrega con hash y verificación de cada archivo."""
-    progress = pyqtSignal(int, int, str)
+    progress = pyqtSignal("qint64", "qint64", str)
     event = pyqtSignal(str)
     finished_ok = pyqtSignal(dict)
 
@@ -534,6 +534,10 @@ class EntregaDialog(QDialog):
             self._mount_and_copy()
 
     def _wiped(self, r):
+        if r["status"] == "CANCELLED" or getattr(self, "cancelling", False):
+            self._fail(_("Cancelado por el usuario. La memoria quedó a medio borrar y sin formato: para usarla, "
+                         "vuelva a hacer la copia de entrega (o formátela)."))
+            return
         if r["status"] != "DONE":
             self._fail(_("No se pudo preparar la unidad: {v}").format(v=r.get("error") or r["status"]))
             return
@@ -631,6 +635,7 @@ class EntregaDialog(QDialog):
         return hp, [hp, tp, man] + sums
 
     def _copied(self, r):
+        self.cancel_btn.setEnabled(True)
         dur = time.time() - self.t0
         bad = [x for x in r["rows"] if x.get("verificacion") == _("NO COINCIDE")]
         if r["cancelled"]:
@@ -712,8 +717,9 @@ class EntregaDialog(QDialog):
             self.audit.close(_("Fin con error"))
         if self.main is not None:
             self.main.imaging_disks.discard(self.disk)
-        self.prog.phase.setText(_("Error"))
+        self.prog.phase.setText(_("Cancelado") if getattr(self, "cancelling", False) else _("Error"))
         self.prog.result.setText(f"<b style='color:#c0392b'>{html.escape(msg)}</b>")
+        self.cancel_btn.setEnabled(True)
         self.cancel_btn.setText(_("Cerrar"))
 
     def _open_drive(self):
@@ -737,11 +743,18 @@ class EntregaDialog(QDialog):
 
     def _cancel_or_close(self):
         if self._running():
+            if getattr(self, "cancelling", False):
+                return
             if QMessageBox.question(self, self.TITLE, _("¿Cancelar la operación en curso?")) == QMessageBox.Yes:
+                self.cancelling = True
                 if self.helper and self.helper.isRunning():
                     self.helper.cancel()
                 if self.worker and self.worker.isRunning():
                     self.worker.cancel()
+                self.cancel_btn.setEnabled(False)
+                self.cancel_btn.setText(_("Cancelando…"))
+                self.prog.phase.setText(_("Cancelando… la unidad termina de grabar lo pendiente (unos segundos)"))
+                self._event(_("Cancelación pedida por el usuario"))
             return
         if self.main is not None:
             self.main.imaging_disks.discard(self.disk)

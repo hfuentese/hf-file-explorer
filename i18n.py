@@ -131,6 +131,22 @@ def set_language(code):
     return code
 
 
+# Textos estándar de Qt (en inglés) → texto fuente en español de este programa
+QT_STANDARD = {
+    "&Yes": N_("&Sí"), "&No": N_("&No"), "Yes to &All": N_("Sí a &todo"), "N&o to All": N_("N&o a todo"),
+    "OK": N_("Aceptar"), "&OK": N_("&Aceptar"), "Cancel": N_("Cancelar"), "&Cancel": N_("&Cancelar"),
+    "Close": N_("Cerrar"), "&Close": N_("&Cerrar"), "Apply": N_("Aplicar"), "Save": N_("Guardar"),
+    "&Save": N_("&Guardar"), "Save All": N_("Guardar todo"), "Open": N_("Abrir"), "&Open": N_("&Abrir"),
+    "Discard": N_("Descartar"), "Don't Save": N_("No guardar"), "Close without Saving": N_("Cerrar sin guardar"),
+    "Abort": N_("Abortar"), "Retry": N_("Reintentar"), "Ignore": N_("Ignorar"), "Reset": N_("Restablecer"),
+    "Restore Defaults": N_("Restaurar valores predeterminados"), "Help": N_("Ayuda"),
+    "Show Details...": N_("Mostrar detalles…"), "Hide Details...": N_("Ocultar detalles…"),
+    "&Undo": N_("&Deshacer"), "&Redo": N_("&Rehacer"), "Cu&t": N_("Cor&tar"), "&Copy": N_("&Copiar"),
+    "&Paste": N_("&Pegar"), "Delete": N_("Eliminar"), "Select All": N_("Seleccionar todo"),
+    "Copy &Link Location": N_("Copiar la &dirección del enlace"),
+}
+
+
 def install_qt_translator(app):
     """Traduce también los botones estándar de Qt (Aceptar, Cancelar…)."""
     try:
@@ -139,6 +155,19 @@ def install_qt_translator(app):
         return
     path = QLibraryInfo.location(QLibraryInfo.TranslationsPath)
     app._hf_translators = []
+
+    class StdButtons(QTranslator):
+        """Respaldo propio para los botones y textos estándar de Qt (Sí, No, Aceptar, Cancelar…),
+        por si el sistema no tiene instaladas las traducciones de Qt (paquete qttranslations5-l10n)
+        o no existen para el idioma elegido. Las de Qt, si existen, tienen prioridad."""
+
+        def translate(self, context, source, disambiguation=None, n=-1):
+            k = QT_STANDARD.get(source)
+            return _(k) if k else ""
+
+    std = StdButtons(app)
+    app.installTranslator(std)          # se instala primero: las traducciones de Qt mandan si existen
+    app._hf_translators.append(std)
     for name in ("qtbase", "qt"):
         t = QTranslator(app)
         if t.load(f"{name}_{current}", path) or t.load(f"{name}_{current.split('_')[0]}", path):

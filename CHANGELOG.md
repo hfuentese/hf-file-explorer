@@ -5,6 +5,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ---
 
+## [1.11.1] — 2026-12-18
+
+### Corregido
+- **Avance con números negativos** en unidades y archivos de más de 2 GB (borrado seguro, copia bit a bit, extracción, tamaño de carpetas y hash de archivos grandes).
+- **Cancelar no se cerraba** en el borrado seguro y en la copia bit a bit a otro dispositivo: ahora se graba en la unidad cada 64 MB, así que el avance es el real y la cancelación tarda segundos. La ventana indica «Cancelando…» y al terminar explica en qué estado quedó la memoria.
+- **Botones Sí / No / Aceptar / Cancelar en el idioma elegido** en todas las ventanas emergentes, aunque el sistema no tenga instaladas las traducciones de Qt. El paquete .deb ahora instala esas traducciones (qttranslations5-l10n).
+
 ## [1.11] — 2026-12-17
 
 ### Agregado
