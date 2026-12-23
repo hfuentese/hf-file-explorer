@@ -56,7 +56,7 @@ APP_WEB = "https://hectorfe.com"
 APP_EMAIL = "perito@hectorfe.com"
 APP_REPO = "https://github.com/hfuentese/hf-file-explorer"
 OPUS_THEMES_URL = "https://resource.dopus.com/c/themes/24"
-APP_VERSION = "1.12"
+APP_VERSION = "1.13"
 PERITO_DEFAULT = "M.C. Héctor Fuentes Estolano"
 CHUNK = 1024 * 1024
 COPY_CHUNK = 4 * 1024 * 1024
@@ -1334,6 +1334,8 @@ class FileTab(QWidget):
             return
         if os.path.isdir(p):
             self.navigate(p)
+        elif p.lower().endswith(".hfx"):
+            self.pane.main.open_package(p)
         else:
             self.pane.main.audit(_("Abrió el archivo con la aplicación predeterminada: {p}").format(p=p), p)
             QDesktopServices.openUrl(QUrl.fromLocalFile(p))
@@ -4909,6 +4911,10 @@ class MainWindow(QMainWindow):
         A["imaging"] = self._act(m, _("Copia forense bit a bit (imagen o clon)…"), lambda: self.open_imaging(), "Ctrl+Shift+I")
         A["extraction"] = self._act(m, _("Extracción forense de archivos…"), lambda: self.open_extraction(), "Ctrl+Shift+E")
         A["entrega"] = self._act(m, _("Copia de entrega a USB con cadena de custodia…"), lambda: self.open_entrega(), "Ctrl+Shift+U")
+        m.addSeparator()
+        A["pkg_new"] = self._act(m, _("Crear paquete para HexaForensic o BioClave…"), self.create_package, "Ctrl+Shift+P")
+        self._act(m, _("Abrir paquete .hfx…"), lambda: self.open_package())
+        m.addSeparator()
         A["log_general"] = self._act(m, _("Registrar bitácora general de actividad"), self.set_general_log,
                                      checkable=True, checked=self.prefs["log_general"])
         self._act(m, _("Abrir la carpeta de bitácoras y actas"), self.open_log_dir)
@@ -5670,6 +5676,31 @@ de Ubuntu.</p>
         self.audit(_("Abrió el diálogo de extracción forense para {source}").format(source=source))
         ExtractionDialog(self, source, info).exec_()
 
+    # ---------------- intercambio con HexaForensic y BioClave ----------------
+    def create_package(self):
+        """Paquete .hfx con la selección (o la carpeta actual si no hay nada seleccionado)."""
+        from intercambio_ui import CreateDialog
+        if not self.active.tabs.count():
+            return
+        folder = self.active.path
+        sources = self.active.tab().selected_paths() or [folder]
+        # Nunca se propone guardar dentro de la unidad o carpeta protegida de donde sale la evidencia
+        dest = self.prefs["log_dir"] if self.protected(folder) or sources == [folder] else folder
+        CreateDialog(self, sources, dest).exec_()
+
+    def open_package(self, path=None):
+        from intercambio_ui import OpenDialog, error_text
+        if path is None:
+            path, _f = QFileDialog.getOpenFileName(self, _("Abrir paquete .hfx…"), self.active.path if self.active.tabs.count() else "", "HFX (*.hfx)")
+            if not path:
+                return
+        try:
+            dlg = OpenDialog(self, path)
+        except Exception as e:  # noqa: BLE001 - archivo ajeno: cualquier fallo se informa
+            QMessageBox.warning(self, APP_NAME, error_text(e))
+            return
+        dlg.exec_()
+
     # ---------------- bitácoras ----------------
     def apply_log_prefs(self):
         from forense_adquisicion import AuditLog
@@ -6418,7 +6449,7 @@ de Ubuntu.</p>
         A["fav_add"].setText((_("Quitar de favoritos") if allfav else _("♥ Agregar a favoritos"))
                              + (f" ({len(targets)})" if len(targets) > 1 else ""))
         for k in ("open", "fav_add", None, "copy", "copy_v", "move", None, "copy_clip", "cut_clip", "paste_clip", "copy_path", None,
-                  "rename", "batch", None, "perms", "props", "hash", None, "trash", "delete", None, "new_folder", "new_file", "terminal"):
+                  "rename", "batch", None, "perms", "props", "hash", "pkg_new", None, "trash", "delete", None, "new_folder", "new_file", "terminal"):
             if k is None:
                 m.addSeparator()
             else:
@@ -6575,6 +6606,7 @@ de Ubuntu.</p>
 <tr><td><b>Ctrl+Shift+L</b></td><td>Proteger/desproteger panel (solo lectura)</td></tr>
 <tr><td><b>Ctrl+Shift+I</b></td><td>Copia forense bit a bit (imagen o clon) con acta y bitácora</td></tr>
 <tr><td><b>Ctrl+Shift+E</b></td><td>Extracción forense de archivos con manifiesto de hashes, acta y bitácora</td></tr>
+<tr><td><b>Ctrl+Shift+P</b></td><td>Crear paquete .hfx para HexaForensic o BioClave</td></tr>
 <tr><td><b>Ctrl+U</b></td><td>Intercambiar paneles</td></tr>
 <tr><td><b>Ctrl+=</b></td><td>El otro panel muestra esta misma carpeta</td></tr>
 <tr><td><b>Ctrl+I / Ctrl++</b></td><td>Invertir selección / Seleccionar por patrón</td></tr>

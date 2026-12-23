@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ---
 
+## [1.13] — 2026-12-23
+
+### Agregado
+- **Intercambio con HexaForensic y BioClave** mediante paquetes `.hfx`: *Herramientas forenses → Crear paquete para HexaForensic o BioClave…* (Ctrl+Shift+P, también con clic derecho) reúne los archivos elegidos, su SHA-256 y los datos del caso en un solo archivo. Los originales no se modifican.
+- **Abrir paquetes `.hfx`** con doble clic: muestra de qué programa y caso vienen, comprueba cada archivo y extrae solo los que coinciden con su SHA-256. Vea [Intercambio](docs/15-intercambio.md).
+
 ## [1.12] — 2026-12-23
 
 ### Agregado

@@ -90,6 +90,7 @@ Más detalles en [Instalación](docs/01-instalacion.md).
 | 12 | Idiomas y traducciones | [docs/12-idiomas.md](docs/12-idiomas.md) |
 | 13 | HF File Explorer en Windows | [docs/13-windows.md](docs/13-windows.md) |
 | 14 | Temas (y temas de Directory Opus) | [docs/14-temas.md](docs/14-temas.md) |
+| 15 | Intercambio con HexaForensic y BioClave | [docs/15-intercambio.md](docs/15-intercambio.md) |
 | — | Historial de cambios (1.0 → 1.10) | [CHANGELOG.md](CHANGELOG.md) |
 | — | Wiki: estado actual, hoja de ruta y preguntas frecuentes | [Wiki](https://github.com/hfuentese/hf-file-explorer/wiki) |
 
