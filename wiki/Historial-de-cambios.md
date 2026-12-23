@@ -5,6 +5,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ---
 
+## [1.12] — 2026-12-23
+
+### Agregado
+- Temas **HF Azul** y **HF Azul oscuro**, con el aspecto de la familia de HexaForensic y BioClave: barra superior azul marino con el icono y el nombre del programa, y azul como color principal. Vea [Temas](Temas).
+- En el editor de temas se pueden cambiar tres colores más: fondo y texto de la barra de menús, y nombre del programa.
+
+### Cambiado
+- El tema **Sistema** (el que viene de fábrica) ahora usa HF Azul, claro u oscuro según el equipo. Si usted eligió otro tema, se conserva. **Claro** y **Oscuro** siguen en la lista.
+- En todos los temas: botón principal relleno con el color del tema, casillas, campos de texto y barras de desplazamiento más limpios.
+- Icono del programa en azul.
+
 ## [1.11.2] — 2026-12-18
 
 ### Cambiado

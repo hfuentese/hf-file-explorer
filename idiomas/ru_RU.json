@@ -1164,5 +1164,10 @@
  "La memoria está vacía: se copiará sin formatear.": "Диск пуст: копирование без форматирования.",
  "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "Диск будет ОТФОРМАТИРОВАН (быстрое форматирование):\n\n{n}  ({dev}, {v})\n\nСодержимое будет потеряно, хотя его можно восстановить криминалистическими средствами.\n\nПродолжить?",
  "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "Быстрое форматирование (без надёжного стирания): новая таблица разделов и формат {fs} «{l}»",
- "Unidad formateada.": "Диск отформатирован."
+ "Unidad formateada.": "Диск отформатирован.",
+ "Fondo de la barra de menús": "Фон строки меню",
+ "Texto de la barra de menús": "Текст строки меню",
+ "Nombre del programa en la barra de menús": "Название программы в строке меню",
+ "HF Azul": "HF Синяя",
+ "HF Azul oscuro": "HF Синяя тёмная"
 }

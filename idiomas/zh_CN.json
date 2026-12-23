@@ -1164,5 +1164,10 @@
  "La memoria está vacía: se copiará sin formatear.": "驱动器为空：将直接复制而不格式化。",
  "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "驱动器将被格式化（快速格式化）：\n\n{n}  （{dev}，{v}）\n\n现有内容将丢失，但可能被取证工具恢复。\n\n继续吗？",
  "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "快速格式化（无安全擦除）：新建分区表并格式化为 {fs}“{l}”",
- "Unidad formateada.": "驱动器已格式化。"
+ "Unidad formateada.": "驱动器已格式化。",
+ "Fondo de la barra de menús": "菜单栏背景",
+ "Texto de la barra de menús": "菜单栏文字",
+ "Nombre del programa en la barra de menús": "菜单栏中的程序名称",
+ "HF Azul": "HF 蓝色",
+ "HF Azul oscuro": "HF 蓝色深色"
 }

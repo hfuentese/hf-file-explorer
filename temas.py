@@ -47,6 +47,9 @@ ROLES = [
     ("tab_text", N_("Texto de pestaña inactiva")),
     ("tab_sel_bg", N_("Pestaña activa")),
     ("tab_sel_text", N_("Texto de pestaña activa")),
+    ("menubar_bg", N_("Fondo de la barra de menús")),
+    ("menubar_text", N_("Texto de la barra de menús")),
+    ("brand", N_("Nombre del programa en la barra de menús")),
     ("toolbar_bg", N_("Fondo de la barra de herramientas")),
     ("statusbar_bg", N_("Fondo de la barra de estado")),
     ("statusbar_text", N_("Texto de la barra de estado")),
@@ -60,6 +63,8 @@ ROLES = [
     ("link", N_("Enlaces")),
 ]
 ROLE_KEYS = [k for k, _l in ROLES]
+# Colores que no traen los temas anteriores ni los de Directory Opus: se toman de otro del mismo tema
+DERIVED = {"menubar_bg": "window", "menubar_text": "window_text", "brand": "accent"}
 
 LIGHT = {
     "window": "#f3f4f6", "window_text": "#111827", "base": "#ffffff", "alt_base": "#f7f8fa",
@@ -86,12 +91,36 @@ DARK = {
 def _t(tid, name, dark, colors, author="HF File Explorer", font=None):
     base = dict(DARK if dark else LIGHT)
     base.update(colors)
+    for k, src in DERIVED.items():
+        base.setdefault(k, base[src])
     return {"id": tid, "name": name, "author": author, "dark": dark, "colors": base, "font": font or {},
             "builtin": True}
 
 
+# Tema base. HF File Explorer es de la misma familia que HexaForensic (verde) y BioClave (morado):
+# comparten la barra superior azul marino, los fondos y los grises; cada programa tiene su color.
+HF_BLUE, HF_BLUE_DARK = "hf_azul", "hf_azul_oscuro"
+
 # Temas incluidos. Los colores de Dracula, Nord y Solarized son paletas libres (licencia MIT).
 BUILTIN = [
+    _t(HF_BLUE, N_("HF Azul"), False, {
+        "window": "#f4f6f9", "window_text": "#1e293b", "base": "#ffffff", "alt_base": "#f8fafc",
+        "file_text": "#1e293b", "folder_text": "#1d4ed8", "hidden_text": "#8a97a8",
+        "selection": "#dbeafe", "selection_text": "#0f172a", "tree_bg": "#ffffff", "tree_text": "#1e293b",
+        "header_bg": "#f1f5f9", "header_text": "#1e293b", "tab_bg": "#e8ecf1", "tab_text": "#475569",
+        "tab_sel_bg": "#ffffff", "tab_sel_text": "#1d4ed8", "menubar_bg": "#0f172a", "menubar_text": "#e2e8f0",
+        "brand": "#60a5fa", "toolbar_bg": "#ffffff", "statusbar_bg": "#e8ecf1", "statusbar_text": "#475569",
+        "button": "#ffffff", "button_text": "#1e293b", "icon": "#1d4ed8", "accent": "#1d4ed8",
+        "border": "#cbd5e1", "tooltip_bg": "#0f172a", "tooltip_text": "#f1f5f9", "link": "#1d4ed8"}),
+    _t(HF_BLUE_DARK, N_("HF Azul oscuro"), True, {
+        "window": "#172033", "window_text": "#e2e8f0", "base": "#111a2b", "alt_base": "#152034",
+        "file_text": "#e2e8f0", "folder_text": "#93c5fd", "hidden_text": "#718096",
+        "selection": "#1e4fa8", "selection_text": "#ffffff", "tree_bg": "#111a2b", "tree_text": "#dbe3ee",
+        "header_bg": "#1e293b", "header_text": "#e2e8f0", "tab_bg": "#1e293b", "tab_text": "#a9b6c8",
+        "tab_sel_bg": "#2b3a53", "tab_sel_text": "#ffffff", "menubar_bg": "#0b1120", "menubar_text": "#e2e8f0",
+        "brand": "#60a5fa", "toolbar_bg": "#1b263a", "statusbar_bg": "#0f172a", "statusbar_text": "#b6c2d2",
+        "button": "#2b3a53", "button_text": "#f1f5f9", "icon": "#93c5fd", "accent": "#3b82f6",
+        "border": "#475569", "tooltip_bg": "#2b3a53", "tooltip_text": "#f1f5f9", "link": "#93c5fd"}),
     _t("claro", N_("Claro"), False, {}),
     _t("oscuro", N_("Oscuro"), True, {}),
     _t("win11_claro", N_("Windows 11 claro"), False, {
@@ -173,14 +202,18 @@ def normalize(theme):
     """Completa colores faltantes, corrige formatos y asegura que el texto se lea."""
     dark = bool(theme.get("dark"))
     cols = dict(DARK if dark else LIGHT)
+    cols.update(dict.fromkeys(DERIVED, ""))
     for k, v in (theme.get("colors") or {}).items():
         if k in cols and isinstance(v, str) and QColor(v[:7]).isValid():
             cols[k] = QColor(v[:7]).name()
+    for k, src in DERIVED.items():
+        cols[k] = cols[k] or cols[src]
     # Legibilidad mínima de los pares principales
     for fg, bg in (("file_text", "base"), ("folder_text", "base"), ("selection_text", "selection"),
                    ("tree_text", "tree_bg"), ("header_text", "header_bg"), ("tab_text", "tab_bg"),
                    ("tab_sel_text", "tab_sel_bg"), ("statusbar_text", "statusbar_bg"),
                    ("button_text", "button"), ("window_text", "window"), ("tooltip_text", "tooltip_bg"),
+                   ("menubar_text", "menubar_bg"), ("brand", "menubar_bg"),
                    ("icon", "toolbar_bg")):
         cols[fg] = readable_on(cols[bg], cols[fg])
     if contrast(cols["hidden_text"], cols["base"]) < 1.8:
@@ -488,18 +521,28 @@ def stylesheet(theme, check_dir=None):
     bg_p = mix(c["button"], c["accent"], 0.32)
     dis_bg = mix(c["button"], c["window"], 0.6)
     dis_fg = mix(c["button_text"], c["window"], 0.55)
+    on_accent = readable_on(c["accent"], "#ffffff")
+    line = mix(c["window"], c["border"], 0.55)
+    handle = mix(c["window"], c["border"], 0.9)
+    mark = mix(c["border"], "#ffffff", 0.3) if dark else mix(c["border"], "#000000", 0.25)
     s = f"""
 QPushButton {{ background: {c['button']}; color: {c['button_text']}; border: 1px solid {c['border']};
                border-radius: 6px; padding: 5px 14px; min-height: 18px; }}
 QPushButton:hover {{ background: {bg_h}; border-color: {c['accent']}; }}
 QPushButton:pressed, QPushButton:checked {{ background: {bg_p}; border-color: {c['accent']}; }}
-QPushButton:default {{ border: 2px solid {c['accent']}; }}
+QPushButton:default {{ background: {c['accent']}; color: {on_accent}; border-color: {c['accent']}; }}
+QPushButton:default:hover {{ background: {mix(c['accent'], '#000000', 0.15)}; }}
 QPushButton:focus {{ border-color: {c['accent']}; }}
 QPushButton:disabled {{ background: {dis_bg}; color: {dis_fg}; border-color: {dis_bg}; }}
 QToolButton {{ color: {c['window_text']}; border: 1px solid transparent; border-radius: 4px; padding: 2px; }}
 QToolButton:hover {{ background: {bg_h}; border: 1px solid {c['border']}; }}
 QToolButton:pressed, QToolButton:checked {{ background: {bg_p}; border: 1px solid {c['accent']}; }}
-QToolBar {{ background: {c['toolbar_bg']}; border: none; spacing: 2px; }}
+QMenuBar {{ background: {c['menubar_bg']}; color: {c['menubar_text']}; }}
+QMenuBar::item {{ background: transparent; color: {c['menubar_text']}; padding: 6px 9px; }}
+QMenuBar::item:selected, QMenuBar::item:pressed {{ background: {mix(c['menubar_bg'], c['brand'], 0.28)};
+    border-radius: 4px; }}
+QLabel#marca {{ color: {c['menubar_text']}; padding: 0 8px 0 2px; }}
+QToolBar {{ background: {c['toolbar_bg']}; border: none; border-bottom: 1px solid {line}; spacing: 2px; }}
 QStatusBar {{ background: {c['statusbar_bg']}; color: {c['statusbar_text']}; }}
 QStatusBar QLabel {{ color: {c['statusbar_text']}; }}
 QHeaderView::section {{ background: {c['header_bg']}; color: {c['header_text']}; border: none;
@@ -515,20 +558,32 @@ QDockWidget {{ color: {c['window_text']}; }}
 QDockWidget::title {{ background: {mix(c['window'], c['header_bg'], 0.6)}; padding: 4px 6px; }}
 QToolTip {{ background: {c['tooltip_bg']}; color: {c['tooltip_text']}; border: 1px solid {c['border']}; padding: 4px; }}
 QMenu::item:selected {{ background: {c['selection']}; color: {c['selection_text']}; }}
-QMenuBar::item:selected {{ background: {c['selection']}; color: {c['selection_text']}; }}
+QLineEdit, QPlainTextEdit, QTextEdit {{ background: {c['base']}; color: {c['file_text']};
+    border: 1px solid {c['border']}; border-radius: 5px; }}
+QLineEdit {{ padding: 3px 6px; }}
+QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus {{ border-color: {c['accent']}; }}
+QLineEdit:disabled {{ background: {c['window']}; color: {dis_fg}; }}
+QScrollBar:vertical {{ background: transparent; width: 12px; margin: 0; }}
+QScrollBar:horizontal {{ background: transparent; height: 12px; margin: 0; }}
+QScrollBar::handle {{ background: {handle}; border-radius: 4px; margin: 2px; }}
+QScrollBar::handle:vertical {{ min-height: 28px; }}
+QScrollBar::handle:horizontal {{ min-width: 28px; }}
+QScrollBar::handle:hover {{ background: {c['accent']}; }}
+QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 """
-    if dark and check_dir:
+    if check_dir:
         u = check_dir.replace("\\", "/")
         s += f"""
 QCheckBox::indicator, QGroupBox::indicator, QTreeView::indicator, QListView::indicator, QTableView::indicator {{
-    width: 14px; height: 14px; border: 1px solid {mix(c['border'], '#ffffff', 0.3)}; border-radius: 3px;
+    width: 14px; height: 14px; border: 1px solid {mark}; border-radius: 3px;
     background: {c['base']}; }}
 QCheckBox::indicator:hover, QGroupBox::indicator:hover {{ border-color: {c['accent']}; }}
 QCheckBox::indicator:checked, QGroupBox::indicator:checked, QTreeView::indicator:checked,
 QListView::indicator:checked, QTableView::indicator:checked {{ background: {c['accent']}; border-color: {c['accent']};
     image: url({u}/check.svg); }}
 QCheckBox::indicator:disabled {{ border-color: {mix(c['border'], c['window'], 0.5)}; background: {c['window']}; }}
-QRadioButton::indicator {{ width: 14px; height: 14px; border: 1px solid {mix(c['border'], '#ffffff', 0.3)};
+QRadioButton::indicator {{ width: 14px; height: 14px; border: 1px solid {mark};
     border-radius: 8px; background: {c['base']}; }}
 QRadioButton::indicator:checked {{ background: {c['accent']}; border-color: {c['accent']}; image: url({u}/radio.svg); }}
 """
@@ -547,6 +602,9 @@ def preview_pixmap(theme, w=220, h=96):
     f.setPixelSize(10)
     p.setFont(f)
     p.fillRect(0, 0, w, 16, QColor(c["toolbar_bg"]))
+    p.fillRect(56, 0, w - 56, 16, QColor(c["menubar_bg"]))
+    p.setPen(QColor(c["brand"]))
+    p.drawText(62, 12, "HF")
     ic = icon("go-previous", c["icon"])
     p.drawPixmap(3, 1, ic.pixmap(14, 14))
     p.drawPixmap(19, 1, icon("go-up", c["icon"]).pixmap(14, 14))

@@ -185,6 +185,7 @@ class PruebasInterfaz(unittest.TestCase):
         self.assertEqual(self.w.theme, "oscuro")          # nombre antiguo convertido
         self.w.apply_theme("no-existe")
         self.assertEqual(self.w.theme, temas.SYSTEM_ID)
+        self.assertIn(self.w.resolve_theme(temas.SYSTEM_ID)["id"], (temas.HF_BLUE, temas.HF_BLUE_DARK))
         dlg = self.E.ThemeManager(self.w)
         self.assertGreaterEqual(dlg.list.count(), len(temas.BUILTIN) + 1)
         dlg.close()

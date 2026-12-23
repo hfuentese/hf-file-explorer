@@ -1164,5 +1164,10 @@
  "La memoria está vacía: se copiará sin formatear.": "The drive is empty: it will be copied without formatting.",
  "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "The drive will be FORMATTED (quick format):\n\n{n}  ({dev}, {v})\n\nWhat it has will be lost, although it could be recovered with forensic tools.\n\nContinue?",
  "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "Quick format (no secure erase): new partition table and {fs} format «{l}»",
- "Unidad formateada.": "Drive formatted."
+ "Unidad formateada.": "Drive formatted.",
+ "Fondo de la barra de menús": "Menu bar background",
+ "Texto de la barra de menús": "Menu bar text",
+ "Nombre del programa en la barra de menús": "Program name in the menu bar",
+ "HF Azul": "HF Blue",
+ "HF Azul oscuro": "HF Blue Dark"
 }

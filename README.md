@@ -10,12 +10,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hfuentese/hf-file-explorer/releases/latest"><img src="https://img.shields.io/github/v/release/hfuentese/hf-file-explorer?label=descargar&color=4f46e5" alt="Descargar"></a>
+  <a href="https://github.com/hfuentese/hf-file-explorer/releases/latest"><img src="https://img.shields.io/github/v/release/hfuentese/hf-file-explorer?label=descargar&color=1d4ed8" alt="Descargar"></a>
   <a href="https://github.com/hfuentese/hf-file-explorer/actions/workflows/pruebas.yml"><img src="https://github.com/hfuentese/hf-file-explorer/actions/workflows/pruebas.yml/badge.svg" alt="Pruebas"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL%20v3-blue.svg" alt="Licencia GPL v3"></a>
 </p>
 
-![Ventana principal en tema oscuro](docs/img/principal.png)
+![Ventana principal con el tema HF Azul](docs/img/principal.png)
 
 > **English:** HF File Explorer is a free dual-pane file explorer for Ubuntu that opens USB drives read-only, calculates hashes, makes verified and bit-by-bit copies, and speaks 10 languages. Choose *View → Language* after installing.
 
@@ -33,7 +33,7 @@ Un explorador de archivos de doble panel, inspirado en Directory Opus, que adem�
 - 🔐 Editor de permisos, metadatos internos (exiftool) y aviso cuando la extensión de un archivo no coincide con su contenido.
 - 📦 **Copia de entrega con cadena de custodia**: borra de forma segura la memoria USB de entrega, copia conservando fechas y horas, calcula y verifica hashes y graba el acta en la memoria y en el origen.
 - 💽 **Panel Unidades**: tus memorias USB, discos y CD/DVD siempre a la vista; un clic y se abren.
-- 🎨 **10 idiomas y temas**: claro, oscuro, Windows 11, Dracula, Nord, alto contraste… y puedes **importar temas de Directory Opus** (.dlt) o crear los tuyos.
+- 🎨 **10 idiomas y temas**: HF Azul, claro, oscuro, Windows 11, Dracula, Nord, alto contraste… y puedes **importar temas de Directory Opus** (.dlt) o crear los tuyos.
 
 Creado por **M.C. Héctor Fuentes Estolano**, Perito en Informática Forense · [hectorfe.com](https://hectorfe.com)
 
@@ -57,10 +57,10 @@ El programa usa el idioma del sistema. Para cambiarlo: **Ver → 🌐 Idioma / L
 **Ubuntu / Linux**
 
 ```bash
-sudo apt install ./hf-file-explorer_1.11.2_all.deb
+sudo apt install ./hf-file-explorer_1.12_all.deb
 ```
 
-**Windows 10 / 11** — descargue `hf-file-explorer_1.11.2_windows_setup.exe` y ábralo. Se instala solo para su usuario (no pide permisos de administrador). Vea [qué funciona en Windows](docs/13-windows.md).
+**Windows 10 / 11** — descargue `hf-file-explorer_1.12_windows_setup.exe` y ábralo. Se instala solo para su usuario (no pide permisos de administrador). Vea [qué funciona en Windows](docs/13-windows.md).
 
 Descargue el `.deb` o el instalador de Windows de la [**última versión**](https://github.com/hfuentese/hf-file-explorer/releases/latest). Si tenía instalado *Explorador Forense* o *Explorador Dual Forense*, este paquete lo reemplaza y conserva su configuración y favoritos; los comandos anteriores siguen funcionando.
 

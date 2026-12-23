@@ -56,7 +56,7 @@ APP_WEB = "https://hectorfe.com"
 APP_EMAIL = "perito@hectorfe.com"
 APP_REPO = "https://github.com/hfuentese/hf-file-explorer"
 OPUS_THEMES_URL = "https://resource.dopus.com/c/themes/24"
-APP_VERSION = "1.11.2"
+APP_VERSION = "1.12"
 PERITO_DEFAULT = "M.C. Héctor Fuentes Estolano"
 CHUNK = 1024 * 1024
 COPY_CHUNK = 4 * 1024 * 1024
@@ -4838,9 +4838,25 @@ class MainWindow(QMainWindow):
             menu.addAction(a)
         return a
 
+    def _brand(self):
+        """Icono y nombre del programa a la izquierda de los menús (aspecto común de la familia)."""
+        w = QWidget()
+        lay = QHBoxLayout(w)
+        lay.setContentsMargins(8, 3, 0, 3)
+        lay.setSpacing(5)
+        ic = QLabel()
+        ic.setPixmap(app_icon().pixmap(22, 22))
+        self.brand_lbl = QLabel()
+        self.brand_lbl.setObjectName("marca")
+        self.brand_lbl.setTextFormat(Qt.RichText)
+        lay.addWidget(ic)
+        lay.addWidget(self.brand_lbl)
+        return w
+
     def _build_actions(self):
         S = QStyle
         mb = self.menuBar()
+        mb.setCornerWidget(self._brand(), Qt.TopLeftCorner)
         A = self.acts = {}
 
         m = mb.addMenu(_("&Archivo"))
@@ -6411,11 +6427,11 @@ de Ubuntu.</p>
 
     # ---------------- tema ----------------
     def resolve_theme(self, theme_id):
-        """Tema a usar para un id (Sistema → claro u oscuro según el sistema operativo)."""
+        """Tema a usar para un id (Sistema → HF Azul claro u oscuro según el sistema operativo)."""
         theme_id = temas.LEGACY.get(theme_id, theme_id)
         if theme_id == temas.SYSTEM_ID:
-            return temas.find("oscuro" if system_prefers_dark() else "claro")
-        return temas.find(theme_id) or temas.find("claro")
+            return temas.find(temas.HF_BLUE_DARK if system_prefers_dark() else temas.HF_BLUE)
+        return temas.find(theme_id) or temas.find(temas.HF_BLUE)
 
     def apply_theme(self, theme_id):
         global CURRENT_THEME
@@ -6451,6 +6467,8 @@ de Ubuntu.</p>
             except OSError:
                 pass
         app.setStyleSheet(qss)
+        if hasattr(self, "brand_lbl"):
+            self.brand_lbl.setText(f"HF <b style='color:{c['brand']}'>File Explorer</b>")
         f = t.get("font") or {}
         if f.get("family") and f.get("size"):
             from PyQt5.QtGui import QFont

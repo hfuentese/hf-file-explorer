@@ -75,7 +75,7 @@ Predeterminado: `*.iso`, `*.e01`, `*.ex01`, `*.dd`, `*.vmdk`, `*.vdi`, `*.vhd`, 
 
 | Opción | Dónde |
 |---|---|
-| Tema Sistema / Claro / Oscuro | *Ver → Tema* |
+| Tema (Sistema, HF Azul, Claro, Oscuro…) | *Ver → Tema* |
 | Diseños de columnas, diseños guardados y bloqueo de paneles | *Ver → Diseño de columnas* |
 | Mostrar archivos ocultos | *Ver* o Ctrl+H |
 | Nombre del perito en los reportes | *Herramientas forenses → Datos del perito para reportes…* |

@@ -1164,5 +1164,10 @@
  "La memoria está vacía: se copiará sin formatear.": "Le lecteur est vide : la copie se fera sans formatage.",
  "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "Le lecteur sera FORMATÉ (formatage rapide) :\n\n{n}  ({dev}, {v})\n\nSon contenu sera perdu, mais pourrait être récupéré avec des outils forensiques.\n\nContinuer ?",
  "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "Formatage rapide (sans effacement sécurisé) : nouvelle table des partitions et format {fs} « {l} »",
- "Unidad formateada.": "Lecteur formaté."
+ "Unidad formateada.": "Lecteur formaté.",
+ "Fondo de la barra de menús": "Arrière-plan de la barre de menus",
+ "Texto de la barra de menús": "Texte de la barre de menus",
+ "Nombre del programa en la barra de menús": "Nom du programme dans la barre de menus",
+ "HF Azul": "HF Bleu",
+ "HF Azul oscuro": "HF Bleu sombre"
 }

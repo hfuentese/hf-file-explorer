@@ -91,6 +91,21 @@ class PruebasTemas(unittest.TestCase):
                            ("selection_text", "selection")):
                 self.assertGreaterEqual(self.T.contrast(c[fg], c[bg]), 3.0, (t["id"], fg))
 
+    def test_tema_base_azul(self):
+        self.assertEqual([t["id"] for t in self.T.BUILTIN[:2]], [self.T.HF_BLUE, self.T.HF_BLUE_DARK])
+        for t in self.T.BUILTIN:
+            c = self.T.normalize(t)["colors"]
+            for fg in ("menubar_text", "brand"):
+                self.assertGreaterEqual(self.T.contrast(c[fg], c["menubar_bg"]), 3.0, (t["id"], fg))
+
+    def test_tema_anterior_sin_barra_de_menus(self):
+        """Los temas guardados antes de la 1.12 usan su propio fondo en la barra de menús."""
+        t = self.T.normalize({"name": "Viejo", "dark": False,
+                              "colors": {"window": "#eee8d5", "window_text": "#073642", "accent": "#cb4b16"}})
+        self.assertEqual(t["colors"]["menubar_bg"], "#eee8d5")
+        self.assertEqual(t["colors"]["menubar_text"], "#073642")
+        self.assertEqual(t["colors"]["brand"], "#cb4b16")
+
     def test_iconos(self):
         import iconos_ui
         for name in iconos_ui.PATHS:

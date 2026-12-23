@@ -1,6 +1,6 @@
 # 14. Temas (y temas de Directory Opus)
 
-HF File Explorer cambia los colores de toda la ventana con **temas**: fondo, lista de archivos, carpetas, archivos ocultos, selección, árbol de carpetas, encabezados de columna, pestañas, barras, botones, ayudas emergentes e **iconos**. Un tema también puede cambiar la fuente de la lista de archivos.
+HF File Explorer cambia los colores de toda la ventana con **temas**: fondo, lista de archivos, carpetas, archivos ocultos, selección, árbol de carpetas, encabezados de columna, pestañas, barra de menús, barras, botones, ayudas emergentes e **iconos**. Un tema también puede cambiar la fuente de la lista de archivos.
 
 Los iconos de la barra y de los menús se dibujan con el color del tema, así que se leen bien tanto en temas claros como oscuros.
 
@@ -10,8 +10,9 @@ Los iconos de la barra y de los menús se dibujan con el color del tema, así qu
 
 | Tema | Descripción |
 |---|---|
-| **Sistema** | Claro u oscuro, igual que el equipo (Ubuntu o Windows) |
-| **Claro** / **Oscuro** | Los temas propios del programa |
+| **Sistema** | El que viene de fábrica: HF Azul, claro u oscuro igual que el equipo (Ubuntu o Windows) |
+| **HF Azul** / **HF Azul oscuro** | El tema base, con el aspecto de la familia de HexaForensic y BioClave |
+| **Claro** / **Oscuro** | Los temas de las versiones anteriores a la 1.12 |
 | **Windows 11 claro** / **Windows 11 oscuro** | Colores parecidos al Explorador de Windows 11 |
 | **Dracula**, **Nord**, **Solarized claro** | Paletas populares de programadores |
 | **Alto contraste** | Negro, blanco, amarillo y cian, para ver mejor |

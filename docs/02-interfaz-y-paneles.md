@@ -85,7 +85,7 @@ Otras opciones del mismo menú:
 
 ## Tema
 
-*Ver → Tema*: **Sistema** (sigue el modo claro u oscuro del equipo), **Claro**, **Oscuro**, Windows 11, Dracula, Nord, Solarized, Alto contraste y los temas que usted cree o importe, incluidos los de **Directory Opus**. Se guarda para la próxima vez. Vea [Temas](14-temas.md).
+*Ver → Tema*: **Sistema** (HF Azul, claro u oscuro según el equipo), **HF Azul**, **HF Azul oscuro**, **Claro**, **Oscuro**, Windows 11, Dracula, Nord, Solarized, Alto contraste y los temas que usted cree o importe, incluidos los de **Directory Opus**. Se guarda para la próxima vez. Vea [Temas](14-temas.md).
 
 Los iconos se dibujan con el color del tema y los botones tienen borde y cambian de color al pasar el mouse, al presionarlos y cuando están desactivados, para distinguirlos siempre del fondo.
 

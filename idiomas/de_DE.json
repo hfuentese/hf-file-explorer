@@ -1164,5 +1164,10 @@
  "La memoria está vacía: se copiará sin formatear.": "Das Laufwerk ist leer: Es wird ohne Formatieren kopiert.",
  "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "Das Laufwerk wird FORMATIERT (Schnellformatierung):\n\n{n}  ({dev}, {v})\n\nDer Inhalt geht verloren, könnte aber mit forensischen Werkzeugen wiederhergestellt werden.\n\nFortfahren?",
  "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "Schnellformatierung (ohne sicheres Löschen): neue Partitionstabelle und Format {fs} „{l}“",
- "Unidad formateada.": "Laufwerk formatiert."
+ "Unidad formateada.": "Laufwerk formatiert.",
+ "Fondo de la barra de menús": "Hintergrund der Menüleiste",
+ "Texto de la barra de menús": "Text der Menüleiste",
+ "Nombre del programa en la barra de menús": "Programmname in der Menüleiste",
+ "HF Azul": "HF Blau",
+ "HF Azul oscuro": "HF Blau dunkel"
 }

@@ -1164,5 +1164,10 @@
  "La memoria está vacía: se copiará sin formatear.": "A unidade está vazia: será copiada sem formatar.",
  "Se FORMATEARÁ la unidad (formato rápido):\n\n{n}  ({dev}, {v})\n\nSe perderá lo que tiene, aunque podría recuperarse con herramientas forenses.\n\n¿Continuar?": "A unidade será FORMATADA (formatação rápida):\n\n{n}  ({dev}, {v})\n\nO que ela tem será perdido, embora possa ser recuperado com ferramentas forenses.\n\nContinuar?",
  "Formato rápido (sin borrado seguro): tabla de particiones nueva y formato {fs} «{l}»": "Formatação rápida (sem apagamento seguro): tabela de partições nova e formato {fs} «{l}»",
- "Unidad formateada.": "Unidade formatada."
+ "Unidad formateada.": "Unidade formatada.",
+ "Fondo de la barra de menús": "Fundo da barra de menus",
+ "Texto de la barra de menús": "Texto da barra de menus",
+ "Nombre del programa en la barra de menús": "Nome do programa na barra de menus",
+ "HF Azul": "HF Azul",
+ "HF Azul oscuro": "HF Azul escuro"
 }
