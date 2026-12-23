@@ -5295,6 +5295,9 @@ class MainWindow(QMainWindow):
         self.shield_btn.setMenu(self.shield_menu)
         self.shield_btn.setAutoRaise(True)
         self.shield_tb = QToolButton()
+        family = QLabel("Hexa Forensic Framework")
+        family.setObjectName("familia")
+        self.statusBar().addPermanentWidget(family)
         if IS_WINDOWS:      # la protección de unidades llegará a Windows en la etapa 2
             self.update_shield()
             return
@@ -6638,6 +6641,9 @@ de Ubuntu.</p>
             "<p>" + _("Explorador de archivos seguro para Linux y Windows: doble panel, hash, copia verificada, "
                       "unidades USB protegidas en solo lectura, copia y extracción forense con acta y bitácora, "
                       "y Certificación Digital Hash.") + "</p>"
+            "<p>" + _("Parte de <b>Hexa Forensic Framework</b>, junto con HexaForensic y BioClave. "
+                      "Cada programa funciona por separado y se pasan información con paquetes .hfx.")
+            + f"<br>{link('https://hexaforensic.com', 'hexaforensic.com')}</p>"
             "<p>" + _("Software libre bajo la licencia <b>GPL-3.0 o posterior</b>.") + "<br>"
             + _("Código fuente:") + f" {link(APP_REPO, repo)}<br>"
             + _("Manual:") + f" {link(APP_REPO + '/wiki', repo + '/wiki')}<br>"

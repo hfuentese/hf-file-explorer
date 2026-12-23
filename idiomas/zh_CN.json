@@ -1199,5 +1199,6 @@
  "ATENCIÓN: {bad} archivo(s) faltan o no coinciden y {extra} no están en el índice. Solo se extraen los {n} que coinciden.": "注意：{bad} 个文件缺失或不符，{extra} 个文件不在索引中。仅提取相符的 {n} 个文件。",
  "Abrió el paquete {path}: {n} archivo(s) íntegros, {bad} con problemas": "已打开数据包 {path}：{n} 个文件完整，{bad} 个有问题",
  "Falta": "缺失",
- "Crear paquete para HexaForensic o BioClave…": "为 HexaForensic 或 BioClave 创建数据包…"
+ "Crear paquete para HexaForensic o BioClave…": "为 HexaForensic 或 BioClave 创建数据包…",
+ "Parte de <b>Hexa Forensic Framework</b>, junto con HexaForensic y BioClave. Cada programa funciona por separado y se pasan información con paquetes .hfx.": "<b>Hexa Forensic Framework</b> 的一部分，与 HexaForensic 和 BioClave 同属一个系列。每个程序均可独立运行，并通过 .hfx 数据包交换信息。"
 }

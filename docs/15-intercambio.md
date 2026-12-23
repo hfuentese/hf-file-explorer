@@ -1,6 +1,6 @@
 # 15. Intercambio entre HexaForensic, BioClave y HF File Explorer
 
-Los tres programas son independientes: cada uno se instala y funciona solo. Para pasarse información usan un archivo común, el **paquete de intercambio `.hfx`**, que cualquiera de ellos puede crear y abrir.
+Los tres programas forman **Hexa Forensic Framework** y son independientes: cada uno se instala y funciona solo. Para pasarse información usan un archivo común, el **paquete de intercambio `.hfx`**, que cualquiera de ellos puede crear y abrir.
 
 | De → a | Qué viaja |
 |---|---|

@@ -17,6 +17,8 @@
 
 ![Ventana principal con el tema HF Azul](docs/img/principal.png)
 
+**HF File Explorer** forma parte de **Hexa Forensic Framework**, la familia de herramientas forenses de [hexaforensic.com](https://hexaforensic.com): HexaForensic, HF File Explorer y BioClave. Cada programa funciona por separado y se pasan información con [paquetes `.hfx`](docs/15-intercambio.md).
+
 > **English:** HF File Explorer is a free dual-pane file explorer for Ubuntu that opens USB drives read-only, calculates hashes, makes verified and bit-by-bit copies, and speaks 10 languages. Choose *View → Language* after installing.
 
 ---

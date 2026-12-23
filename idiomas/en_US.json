@@ -1199,5 +1199,6 @@
  "ATENCIÓN: {bad} archivo(s) faltan o no coinciden y {extra} no están en el índice. Solo se extraen los {n} que coinciden.": "WARNING: {bad} file(s) are missing or do not match and {extra} are not in the index. Only the {n} that match are extracted.",
  "Abrió el paquete {path}: {n} archivo(s) íntegros, {bad} con problemas": "Opened the package {path}: {n} file(s) intact, {bad} with problems",
  "Falta": "Missing",
- "Crear paquete para HexaForensic o BioClave…": "Create package for HexaForensic or BioClave…"
+ "Crear paquete para HexaForensic o BioClave…": "Create package for HexaForensic or BioClave…",
+ "Parte de <b>Hexa Forensic Framework</b>, junto con HexaForensic y BioClave. Cada programa funciona por separado y se pasan información con paquetes .hfx.": "Part of <b>Hexa Forensic Framework</b>, together with HexaForensic and BioClave. Each program works on its own, and they share information through .hfx packages."
 }
