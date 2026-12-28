@@ -147,6 +147,109 @@ class PruebasInterfaz(unittest.TestCase):
             self.w.live_mode.clear()
             self.w.left.tab().navigate(self.home.name)
 
+    def _unidad(self, nombre, montada=True, ro=False):
+        """Unidad simulada que responde a udisksctl; devuelve (estado, comandos)."""
+        from unittest import mock
+        E = self.E
+        mp = os.path.join(self.home.name, "media", nombre)
+        os.makedirs(mp, exist_ok=True)
+        e = {"mp": mp if montada else None, "ro": ro, "falla_rw": False}
+        base = {"path": f"/dev/{nombre}1", "disk": f"/dev/{nombre}", "label": nombre, "fstype": "vfat", "size": 1,
+                "model": "X", "kind": "Memoria USB"}
+        leer = lambda: {base["path"]: dict(base, mountpoint=e["mp"])}
+        cmds = []
+
+        def run(cs, tag, cb):
+            rc = 0
+            for c in cs:
+                cmds.append(" ".join([c[1]] + c[5:]) if c[1] == "mount" else c[1])
+                if c[1] == "unmount":
+                    e["mp"] = None
+                elif c[-1] == "rw" and e["falla_rw"]:
+                    rc = 1
+                    break
+                else:
+                    e["mp"], e["ro"] = mp, c[-1] == "ro"
+            cb(tag, rc, "" if rc == 0 else "write-protected")
+        for p in (mock.patch.object(E, "read_usb_devices", leer), mock.patch.object(self.w, "_run_cmd", run),
+                  mock.patch.object(E, "mount_is_ro", lambda m: m == mp and bool(e["mp"]) and e["ro"]),
+                  mock.patch.object(E.shutil, "which", lambda c: "/usr/bin/" + c),
+                  mock.patch.object(self.w.usb, "known", leer()), mock.patch.object(self.w.usb, "reader", leer)):
+            p.start()
+            self.addCleanup(p.stop)
+
+        def limpiar():
+            self.w.protected_roots.discard(mp)
+            self.w.live_mode.pop(base["path"], None)
+            self.w.disk_choice.pop(base["disk"], None)
+            for pane in self.w.panes:
+                for t in pane.tab_list():
+                    if t.path.startswith(mp):
+                        t.navigate(self.home.name)
+        self.addCleanup(limpiar)
+        return e, cmds, leer
+
+    def _elegir(self, d, opcion):
+        import forense_adquisicion as F
+        from unittest import mock
+
+        def aceptar(dlg):
+            next(b for b in dlg.group.buttons() if b.property("key") == opcion).setChecked(True)
+            return 1
+        with mock.patch.object(F.DeviceActionDialog, "exec_", aceptar):
+            self.w.ask_device_action(d)
+
+    @unittest.skipIf(sys.platform == "win32", "solo Linux por ahora")
+    def test_aviso_lectura_y_escritura(self):
+        for montada, ro in ((True, False), (True, True), (False, False)):
+            with self.subTest(montada=montada, ro=ro):
+                e, cmds, leer = self._unidad(f"rw{int(montada)}{int(ro)}", montada, ro)
+                d = list(leer().values())[0]
+                self._elegir(d, "escritura")
+                esperar(700)
+                self.assertTrue(e["mp"])
+                self.assertFalse(e["ro"])
+                self.assertFalse(self.w.usb_is_locked(list(leer().values())[0]))
+                self.assertTrue(any(t.path == e["mp"] for p in self.w.panes for t in p.tab_list()))
+                self.doCleanups()
+
+    @unittest.skipIf(sys.platform == "win32", "solo Linux por ahora")
+    def test_aviso_solo_lectura_monta_en_ro(self):
+        e, cmds, leer = self._unidad("solo", True, False)
+        self._elegir(list(leer().values())[0], "lectura")
+        esperar(700)
+        self.assertEqual(cmds, ["unmount", "mount ro"])
+        self.assertIn(e["mp"], self.w.protected_roots)
+
+    @unittest.skipIf(sys.platform == "win32", "solo Linux por ahora")
+    def test_cada_cambio_desmonta_y_monta(self):
+        e, cmds, leer = self._unidad("cambio", True, False)      # montada rw, protegida solo por el programa
+        self.w.protected_roots.add(e["mp"])
+        self.w.usb_set_writable(list(leer().values())[0], True)
+        self.assertEqual(cmds, ["unmount", "mount rw"])
+        self.w.usb_set_writable(list(leer().values())[0], False)
+        self.assertEqual(cmds[2:], ["unmount", "mount ro"])
+
+    @unittest.skipIf(sys.platform == "win32", "solo Linux por ahora")
+    def test_unidad_con_seguro_queda_en_solo_lectura(self):
+        from unittest import mock
+        e, cmds, leer = self._unidad("seguro", True, True)
+        e["falla_rw"] = True
+        with mock.patch.object(self.E.QMessageBox, "warning") as aviso:
+            self.w.usb_set_writable(list(leer().values())[0], True)
+        self.assertEqual(aviso.call_count, 1)
+        self.assertTrue(e["mp"] and e["ro"])
+        self.assertTrue(self.w.usb_is_locked(list(leer().values())[0]))
+
+    @unittest.skipIf(sys.platform == "win32", "solo Linux por ahora")
+    def test_unidad_ignorada_se_abre_despues(self):
+        e, cmds, leer = self._unidad("ignorada", False)
+        self.w.disk_choice["/dev/ignorada"] = "ignorar"
+        self.w.usb_mount(list(leer().values())[0], True)
+        esperar(900)
+        self.assertTrue(any(t.path == e["mp"] for p in self.w.panes for t in p.tab_list()))
+        self.assertFalse(e["ro"])
+
     def test_copiar_con_ventana_de_progreso(self):
         src = os.path.join(self.home.name, "origen_copia")
         sub = os.path.join(src, "sub")

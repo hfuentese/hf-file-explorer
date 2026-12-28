@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PyQt5.QtCore import (Qt, QObject, QDir, QThread, pyqtSignal, QSettings, QUrl, QMimeData,
                           QSize, QTimer, QFileInfo, QItemSelection, QItemSelectionModel, QMimeDatabase,
-                          QStorageInfo, QPointF, QRectF)
+                          QStorageInfo, QPointF, QRectF, QEventLoop)
 from PyQt5.QtGui import (QPainter, QPainterPath, QPen, QIcon, QKeySequence, QPalette, QColor, QDesktopServices, QPixmap,
                          QImageReader, QStandardItemModel, QStandardItem, QFontDatabase)
 from PyQt5.QtWidgets import (
@@ -56,7 +56,7 @@ APP_WEB = "https://hectorfe.com"
 APP_EMAIL = "perito@hectorfe.com"
 APP_REPO = "https://github.com/hfuentese/hf-file-explorer"
 OPUS_THEMES_URL = "https://resource.dopus.com/c/themes/24"
-APP_VERSION = "1.13"
+APP_VERSION = "1.13.1"
 PERITO_DEFAULT = "M.C. Héctor Fuentes Estolano"
 CHUNK = 1024 * 1024
 COPY_CHUNK = 4 * 1024 * 1024
@@ -305,15 +305,17 @@ def read_usb_devices():
 
 
 def mount_is_ro(mp):
+    ro = False
     try:
         with open("/proc/mounts") as f:
             for line in f:
                 p = line.split()
-                if len(p) >= 4 and p[1].replace("\\040", " ") == mp:
-                    return "ro" in p[3].split(",")
+                # El sistema escribe espacios, # y otros signos en octal (\040, \043…)
+                if len(p) >= 4 and re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), p[1]) == mp:
+                    ro = "ro" in p[3].split(",")     # si hay varios montajes encima, cuenta el último
     except OSError:
         pass
-    return False
+    return ro
 
 
 def usb_label(d):
@@ -785,7 +787,8 @@ class ListWorker(QThread):
 
 
 class CmdWorker(QThread):
-    """Ejecuta comandos en secuencia (se detiene en el primer error)."""
+    """Ejecuta comandos en secuencia (se detiene en el primer error).
+    Desmontar se reintenta unos segundos: la unidad puede estar ocupada un momento."""
     done = pyqtSignal(object, int, str)
 
     def __init__(self, cmds, tag=None):
@@ -795,13 +798,20 @@ class CmdWorker(QThread):
     def run(self):
         out, rc = [], 0
         for c in self.cmds:
-            try:
-                r = subprocess.run(c, capture_output=True, text=True, timeout=120)
-                rc = r.returncode
-                out.append((r.stdout + r.stderr).strip())
-            except Exception as e:  # noqa
-                rc = -1
-                out.append(str(e))
+            unmount = "unmount" in c
+            for attempt in range(4 if unmount else 1):
+                if attempt:
+                    time.sleep(0.7)
+                try:
+                    r = subprocess.run(c, capture_output=True, text=True, timeout=120)
+                    rc, txt = r.returncode, (r.stdout + r.stderr).strip()
+                except Exception as e:  # noqa
+                    rc, txt = -1, str(e)
+                if unmount and rc != 0 and "NotMounted" in txt:
+                    rc, txt = 0, ""              # ya estaba desmontada
+                if rc in (0, -1):
+                    break
+            out.append(txt)
             if rc != 0:
                 break
         self.done.emit(self.tag, rc, "\n".join(x for x in out if x))
@@ -3576,7 +3586,7 @@ class PreferencesDialog(QDialog):
         self.usb_target = QComboBox()
         fill_combo(self.usb_target, USB_TARGETS, p["usb_target"])
         f5.addRow(_("Abrir en (pestaña nueva):"), self.usb_target)
-        self.usb_ask = WrapCheck(_("Preguntar qué hacer al conectar una unidad (solo lectura, extracción o copia forense)"))
+        self.usb_ask = WrapCheck(_("Preguntar qué hacer al conectar una unidad (solo lectura, lectura y escritura, extracción o copia forense)"))
         self.usb_ask.setChecked(p["usb_ask"])
         f5.addRow(self.usb_ask)
         f5.addRow(self._hint(_("Si no pregunta, la unidad se abre directamente en solo lectura en el panel elegido arriba.")))
@@ -3797,7 +3807,7 @@ class DrivesWidget(QWidget):
                 bits.append(_("bloqueada") if locked else _("se puede escribir"))
                 name = ("🔒 " if locked else "🔓 ") + name
             out.append({"kind": "usb", "label": name, "locked": locked, "detail": " · ".join(bits), "path": mp, "dev": d,
-                        "tip": usb_label(d) + (f"\n{mp}" if mp else _("\nSin montar: clic para montarla en solo lectura")),
+                        "tip": usb_label(d) + (f"\n{mp}" if mp else _("\nSin montar: clic para montarla y abrirla")),
                         "warn": bool(mp) and mp not in self.main.protected_roots and not mount_is_ro(mp)})
         seen = {d["mountpoint"] for d in usb.values()}
         for mp, dev, fs, ro in list_mounts():
@@ -3880,9 +3890,14 @@ class DrivesWidget(QWidget):
             self.main.active.tab().navigate(e["path"])
             self.main.active.tab().view.setFocus()
         elif e["dev"] and e["dev"]["fstype"] not in UNMOUNTABLE_FS:
-            if QMessageBox.question(self, APP_NAME, _("La unidad no está montada:\n{u}\n\n¿Montarla en solo lectura y abrirla?")
-                                    .format(u=usb_label(e["dev"]))) == QMessageBox.Yes:
-                self.main.usb_mount_ro(e["dev"])
+            box = QMessageBox(QMessageBox.Question, APP_NAME, _("La unidad no está montada:\n{u}\n\n¿Cómo desea abrirla?")
+                              .format(u=usb_label(e["dev"])), QMessageBox.Cancel, self)
+            b_ro = box.addButton(_("Solo lectura"), QMessageBox.AcceptRole)
+            b_rw = box.addButton(_("Lectura y escritura"), QMessageBox.AcceptRole)
+            box.setDefaultButton(b_ro)
+            box.exec_()
+            if box.clickedButton() in (b_ro, b_rw):
+                self.main.usb_mount(e["dev"], writable=box.clickedButton() is b_rw)
                 QTimer.singleShot(1500, lambda: self.refresh(force=True))
 
     def _menu(self, pos):
@@ -4520,7 +4535,7 @@ class MainWindow(QMainWindow):
         self.remounting = set()
         self.live_mode = {}          # partición -> "rw" | "ro": lo que el usuario eligió con Bloquear/Desbloquear
         self.awaiting = {}           # disco -> [eventos de montaje pendientes mientras se pregunta]
-        self.disk_choice = {}        # disco -> "lectura" | "extraccion" | "copia" | "ignorar"
+        self.disk_choice = {}        # disco -> "lectura" | "escritura" | "extraccion" | "copia" | "ignorar"
         self.imaging_disks = set()
         self.device_logs = {}        # disco -> AuditLog
         self.general_log = None
@@ -5198,10 +5213,11 @@ class MainWindow(QMainWindow):
 
     def usb_set_writable(self, d, writable):
         """Desbloquea (permite escribir) o bloquea (solo lectura) una unidad externa en vivo.
-        Quita o pone la protección del programa y, si hace falta, vuelve a montar la unidad
+        Quita o pone la protección del programa y siempre desmonta la unidad y la vuelve a montar
         en lectura/escritura o en solo lectura a nivel sistema."""
         mp = d.get("mountpoint")
-        if not mp:
+        if not mp or d["path"] in self.remounting:
+            self.refresh_locks()
             return
         self.live_mode[d["path"]] = "rw" if writable else "ro"
         if writable:
@@ -5213,8 +5229,7 @@ class MainWindow(QMainWindow):
                 p.locked = False
         self.audit((_("Desbloqueó la unidad (escritura permitida): {v}") if writable
                     else _("Bloqueó la unidad (solo lectura): {v}")).format(v=usb_label(d)), mp)
-        need_remount = (writable and mount_is_ro(mp)) or (not writable and not mount_is_ro(mp))
-        if need_remount and shutil.which("udisksctl") and d["fstype"] not in UNMOUNTABLE_FS:
+        if shutil.which("udisksctl") and d["fstype"] not in UNMOUNTABLE_FS:
             self.remounting.add(d["path"])
             self.statusBar().showMessage((_("Desbloqueando {v}…") if writable else _("Bloqueando {v}…")).format(v=usb_label(d)))
             opt = "rw" if writable else "ro"
@@ -5225,11 +5240,36 @@ class MainWindow(QMainWindow):
             self._live_finish(d, mp, writable)
 
     def _live_done(self, d, rc, out, old_mp, writable):
+        cur = (read_usb_devices() or {}).get(d["path"])
+        if rc != 0 and writable and cur and not cur.get("mountpoint"):
+            # Se desmontó pero no se pudo montar para escribir: se deja como estaba, en solo lectura
+            self._run_cmd([["udisksctl", "mount", "-b", d["path"], "-o", "ro"]], d,
+                          lambda dd, rc2, out2: self._live_result(dd, rc2, out if rc2 == 0 else out + "\n" + out2,
+                                                                  old_mp, writable))
+            return
+        self._live_result(d, rc, out, old_mp, writable)
+
+    def _live_result(self, d, rc, out, old_mp, writable):
         self.remounting.discard(d["path"])
         cur = (read_usb_devices() or {}).get(d["path"]) or d
+        if d["path"] in self.usb.known:
+            self.usb.known[d["path"]] = cur      # sin esperar a la siguiente revisión
         mp = cur.get("mountpoint") or old_mp
+        if rc == 0 and writable and mount_is_ro(mp):
+            self.live_mode[d["path"]] = "ro"
+            self.protected_roots.add(mp)
+            QMessageBox.warning(self, APP_NAME, _(
+                "El sistema solo permitió montar la unidad en SOLO LECTURA:\n{v}\n\nCausas habituales: la unidad tiene "
+                "puesto el seguro contra escritura, es un CD/DVD, su sistema de archivos tiene errores o Windows no se "
+                "apagó por completo (inicio rápido).").format(v=usb_label(cur)))
+        elif rc == 0 and writable and not os.access(mp, os.W_OK):
+            QMessageBox.warning(self, APP_NAME, _(
+                "La unidad quedó montada en lectura y escritura, pero su carpeta principal pertenece a otro usuario "
+                "y no permite escribir:\n{mp}\n\nCambie los permisos o el propietario de la carpeta.").format(mp=mp))
         if rc != 0:
-            if writable:
+            if writable and cur.get("mountpoint") and not mount_is_ro(mp):
+                pass        # estaba ocupada y no se desmontó, pero ya admitía escritura: basta con quitar la protección
+            elif writable:
                 QMessageBox.warning(self, APP_NAME, _(
                     "No se pudo volver a montar la unidad para escribir:\n{out}\n\n"
                     "Cierre los archivos abiertos de la unidad (otros programas o terminales) y vuelva a intentarlo.").format(out=out))
@@ -5251,7 +5291,10 @@ class MainWindow(QMainWindow):
             for t in p.tab_list():
                 if is_under(t.path, old_mp):
                     new = mp + t.path[len(old_mp):]
-                    t.navigate(new if os.path.isdir(new) else mp, record=False)
+                    if not os.path.isdir(new):
+                        new = mp if os.path.isdir(mp) else os.path.expanduser("~")
+                    t.navigate(new, record=False)
+                    t.refresh()        # al desmontar, la lista de archivos quedó vacía
         self.refresh_locks()
         if hasattr(self, "drives_panel"):
             self.drives_panel.refresh(force=True)
@@ -5380,9 +5423,8 @@ class MainWindow(QMainWindow):
         n = 0
         for d in (read_usb_devices() or {}).values():
             if d["mountpoint"]:
-                self.protected_roots.add(d["mountpoint"])
+                self.usb_set_writable(d, False)
                 n += 1
-        self.refresh_locks()
         self.statusBar().showMessage(_("{n} unidad(es) protegida(s)").format(n=n), 5000)
 
     def unprotect_all_now(self):
@@ -5392,6 +5434,9 @@ class MainWindow(QMainWindow):
             return
         if QMessageBox.question(self, APP_NAME, _("¿Quitar la protección (solo lectura) de estas unidades?\n\n")
                                 + "\n".join(roots)) == QMessageBox.Yes:
+            for d in (read_usb_devices() or {}).values():
+                if d["mountpoint"] in roots:
+                    self.usb_set_writable(d, True)
             self.protected_roots.clear()
             self.refresh_locks()
 
@@ -5452,13 +5497,27 @@ de Ubuntu.</p>
             if d["fstype"] in UNMOUNTABLE_FS:
                 self.notify(_("Unidad conectada"), _("{v}\nNo se monta automáticamente ({v2}).").format(v=usb_label(d), v2=d['fstype']))
             return
-        if self.prefs["usb_ro_mount"] and shutil.which("udisksctl"):
-            self.statusBar().showMessage(_("Montando en solo lectura: {v}…").format(v=usb_label(d)))
-            self._run_cmd([["udisksctl", "mount", "-b", d["path"], "-o", "ro"]], d, self._mount_done)
+        if self.prefs["usb_ro_mount"] or disk in self.disk_choice:
+            self._mount(d, choice == "escritura")
+
+    def _mount(self, d, writable):
+        """Monta una unidad que está sin montar y la abre."""
+        if not shutil.which("udisksctl"):
+            return
+        self.statusBar().showMessage((_("Montando en lectura y escritura: {v}…") if writable
+                                      else _("Montando en solo lectura: {v}…")).format(v=usb_label(d)))
+        self._run_cmd([["udisksctl", "mount", "-b", d["path"], "-o", "rw" if writable else "ro"]], d, self._mount_done)
+
+    def _wants_ro(self, disk):
+        """¿La unidad debe quedar en solo lectura a nivel sistema? Por preferencia o porque se eligió al conectarla."""
+        choice = self.disk_choice.get(disk)
+        return choice != "escritura" and (self.prefs["usb_ro_mount"] or choice == "lectura")
 
     def _mount_done(self, d, rc, out):
         if rc != 0 and "already mounted" not in out.lower() and "ya está montad" not in out.lower():
-            self.notify(_("No se pudo montar en solo lectura"), f"{usb_label(d)}\n{out}", warn=True)
+            rw = self.disk_choice.get(d.get("disk") or d["path"]) == "escritura"
+            self.notify(_("No se pudo montar en lectura y escritura") if rw else _("No se pudo montar en solo lectura"),
+                        f"{usb_label(d)}\n{out}", warn=True)
         else:
             QTimer.singleShot(500, lambda: self._ensure_open(d.get("disk") or d["path"]))
 
@@ -5482,10 +5541,17 @@ de Ubuntu.</p>
                 self.protected_roots.add(mp)
             self.refresh_locks()
             return
-        if self.prefs["usb_protect"]:
+        if self.disk_choice.get(disk) == "escritura":
+            self.live_mode[d["path"]] = "rw"
+            self.protected_roots.discard(mp)
+            self._open_usb(d)
+            if mount_is_ro(mp):
+                self.usb_set_writable(d, True)
+            return
+        if self.prefs["usb_protect"] or self.disk_choice.get(disk) == "lectura":
             self.protected_roots.add(mp)
             self.refresh_locks()
-        if self.prefs["usb_ro_mount"] and not mount_is_ro(mp) and d["path"] not in self.remounting \
+        if self._wants_ro(disk) and not mount_is_ro(mp) and d["path"] not in self.remounting \
                 and shutil.which("udisksctl"):
             # Ubuntu la montó en lectura/escritura: volver a montarla en solo lectura
             self.remounting.add(d["path"])
@@ -5509,9 +5575,16 @@ de Ubuntu.</p>
             if any(t.path == mp for p in self.panes for t in p.tab_list()):
                 opened = True
                 continue
-            if self.prefs["usb_ro_mount"] and not mount_is_ro(mp):
+            if self.live_mode.get(x["path"]):
+                opened = True                 # ya se abrió y el usuario eligió el modo: no se toca
+                continue
+            if self.disk_choice.get(disk) == "escritura":
+                self.on_usb_mounted(x)
+                opened = True
+                continue
+            if self._wants_ro(disk) and shutil.which("udisksctl") and not mount_is_ro(mp):
                 continue                      # todavía se está volviendo a montar en solo lectura
-            if self.prefs["usb_protect"]:
+            if self.prefs["usb_protect"] or self.disk_choice.get(disk) == "lectura":
                 self.protected_roots.add(mp)
             self._open_usb(x)
             opened = True
@@ -5529,7 +5602,7 @@ de Ubuntu.</p>
                         _("{v}\n{out}\n\nSe abre igualmente con la protección de la aplicación.").format(v=usb_label(d), out=out), warn=True)
             cur = (read_usb_devices() or {}).get(d["path"])
             if cur and cur["mountpoint"]:
-                if self.prefs["usb_protect"]:
+                if self.prefs["usb_protect"] or self.disk_choice.get(d.get("disk") or d["path"]) == "lectura":
                     self.protected_roots.add(cur["mountpoint"])
                 self._open_usb(cur)
 
@@ -5569,7 +5642,7 @@ de Ubuntu.</p>
         self.notify(_("Unidad abierta en modo protegido") if mp in self.protected_roots else _("Unidad abierta"), msg)
 
     def ask_device_action(self, d):
-        """Pregunta qué hacer con la unidad: solo lectura, extracción forense o copia forense."""
+        """Pregunta qué hacer con la unidad: solo lectura, lectura y escritura, extracción o copia forense."""
         from forense_adquisicion import DeviceActionDialog, AuditLog, device_details, device_text
         disk = d.get("disk") or d["path"]
         self.show_window()
@@ -5585,7 +5658,7 @@ de Ubuntu.</p>
         if dlg.never.isChecked():
             self.prefs["usb_ask"] = False
             self.settings.setValue("pref_usb_ask", False)
-        names = {"lectura": _("Solo lectura"), "extraccion": _("Extracción forense"), "copia": _("Copia forense"),
+        names = {"lectura": _("Solo lectura"), "escritura": _("Lectura y escritura"), "extraccion": _("Extracción forense"), "copia": _("Copia forense"),
                  "entrega": _("Copia de entrega con cadena de custodia")}
         if dlg.log_cb.isChecked():
             self.prefs["log_dir"] = dlg.log_dir.text().strip() or self.prefs["log_dir"]
@@ -5610,9 +5683,8 @@ de Ubuntu.</p>
                 self.on_usb_mounted(x)
         else:
             for x in (read_usb_devices() or {}).values():
-                if (x.get("disk") or x["path"]) == disk and x["fstype"] not in UNMOUNTABLE_FS and shutil.which("udisksctl"):
-                    self.statusBar().showMessage(_("Montando en solo lectura: {v}…").format(v=usb_label(x)))
-                    self._run_cmd([["udisksctl", "mount", "-b", x["path"], "-o", "ro"]], x, self._mount_done)
+                if (x.get("disk") or x["path"]) == disk and x["fstype"] not in UNMOUNTABLE_FS:
+                    self._mount(x, choice == "escritura")
         QTimer.singleShot(1500, lambda: self._ensure_open(disk))
         if choice == "extraccion":
             QTimer.singleShot(1500, lambda: self.open_extraction(disk=disk))
@@ -5772,8 +5844,11 @@ de Ubuntu.</p>
         if self.prefs["usb_detect"]:
             self.notify(_("Unidad retirada"), usb_label(d))
 
-    def usb_mount_ro(self, d):
-        self._run_cmd([["udisksctl", "mount", "-b", d["path"], "-o", "ro"]], d, self._mount_done)
+    def usb_mount(self, d, writable=False):
+        """Monta y abre una unidad a petición del usuario, aunque antes la haya ignorado o usado en otro modo."""
+        self.disk_choice[d.get("disk") or d["path"]] = "escritura" if writable else "lectura"
+        self.live_mode.pop(d["path"], None)
+        self._mount(d, writable)
 
     def usb_unmount(self, d, power_off=False):
         cmds = [["udisksctl", "unmount", "-b", d["path"]]]
@@ -5852,6 +5927,16 @@ de Ubuntu.</p>
                 return True
         return False
 
+    def _wait_remount(self, dev_path):
+        """Espera a que termine de volver a montarse la unidad, sin congelar la ventana."""
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            while dev_path in self.remounting:
+                QApplication.processEvents(QEventLoop.ExcludeUserInputEvents, 50)
+                time.sleep(0.02)
+        finally:
+            QApplication.restoreOverrideCursor()
+
     def guard(self, *paths):
         for path in paths:
             dev = self.usb_device_for(path) if path else None
@@ -5861,11 +5946,11 @@ de Ubuntu.</p>
                     "Puede volver a bloquearla cuando quiera con el candado 🔒.").format(v=usb_label(dev)))
                 if r != QMessageBox.Yes:
                     return False
-                remount = mount_is_ro(dev["mountpoint"])
                 self.usb_set_writable(dev, True)
-                if remount:
-                    QMessageBox.information(self, APP_NAME, _("Desbloqueando la unidad… En unos segundos vuelva a intentar la operación."))
-                    return False
+                self._wait_remount(dev["path"])
+                now = self.usb_device_for(path)
+                if not now or self.usb_is_locked(now):
+                    return False                # ya se avisó por qué no se pudo
                 continue
             if path and self.protected(path):
                 QMessageBox.warning(self, APP_NAME,
@@ -6382,7 +6467,8 @@ de Ubuntu.</p>
             sub.addAction(_("Desmontar")).triggered.connect(lambda _, d=d: self.usb_unmount(d))
             sub.addAction(_("Expulsar (desmontar y apagar)")).triggered.connect(lambda _, d=d: self.usb_unmount(d, True))
         elif d["fstype"] not in UNMOUNTABLE_FS:
-            sub.addAction(_("Montar en solo lectura")).triggered.connect(lambda _, d=d: self.usb_mount_ro(d))
+            sub.addAction(_("Montar en solo lectura")).triggered.connect(lambda _, d=d: self.usb_mount(d))
+            sub.addAction(_("Montar en lectura y escritura")).triggered.connect(lambda _, d=d: self.usb_mount(d, True))
             sub.addAction(_("Copia forense bit a bit…")).triggered.connect(
                 lambda _, d=d: self.open_imaging(preselect=d.get("disk") or d["path"]))
             sub.addAction(_("Copia de entrega A esta unidad (cadena de custodia)…")).triggered.connect(

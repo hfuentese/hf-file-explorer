@@ -5,6 +5,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ---
 
+## [1.13.1] — 2026-12-28
+
+### Agregado
+- **Lectura y escritura** al conectar una unidad: nueva opción en el aviso «Unidad conectada», en el panel *Unidades* y en el menú de la unidad.
+
+### Corregido
+- **Bloquear y desbloquear una unidad** ahora siempre la desmonta y la vuelve a montar con el permiso elegido. Antes, si ya estaba montada para escribir, solo cambiaba la protección del programa.
+- Después de volver a montar la unidad, su **carpeta aparecía vacía** y los archivos nuevos no se veían.
+- **Solo lectura** en el aviso monta la unidad en solo lectura a nivel sistema, no solo dentro del programa.
+- Una unidad **ignorada** ya se puede abrir después desde el panel *Unidades*.
+- Si la unidad no admite escritura (seguro puesto, CD/DVD, errores), el programa **avisa el motivo** y la deja montada en solo lectura.
+- *Quitar la protección de todas las unidades* también las vuelve a montar para escribir.
+
 ## [1.12] — 2026-12-23
 
 ### Agregado

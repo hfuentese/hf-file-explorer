@@ -15,18 +15,22 @@ Los discos internos del equipo no se tratan como unidades externas.
 
 ## Qué pasa al conectar una unidad
 
-De forma predeterminada, primero aparece el diálogo **«Unidad conectada»**, que pregunta si quiere **solo lectura**, **extracción forense**, **copia forense bit a bit** o **copia de entrega con cadena de custodia** (copiar archivos A la unidad), y si desea **registrar una bitácora**. Vea [Copia forense, extracción forense, actas y bitácoras](11-adquisicion-forense-y-bitacoras.md).
+De forma predeterminada, primero aparece el diálogo **«Unidad conectada»**, que pregunta si quiere **solo lectura**, **lectura y escritura**, **extracción forense**, **copia forense bit a bit** o **copia de entrega con cadena de custodia** (copiar archivos A la unidad), y si desea **registrar una bitácora**. Vea [Copia forense, extracción forense, actas y bitácoras](11-adquisicion-forense-y-bitacoras.md).
 
 Con **Solo lectura** (o si desactivó la pregunta):
 
 1. La aplicación la detecta en un par de segundos y avisa: *«Unidad conectada: Memoria USB: KINGSTON (/dev/sdb1, vfat, 16 GB)»*.
-2. Si eligió montaje en solo lectura a nivel sistema, la monta con la opción `ro`.
+2. La monta con la opción `ro` del sistema. Si Ubuntu ya la había montado en lectura/escritura, la desmonta y la vuelve a montar en solo lectura.
 3. La abre en una **pestaña nueva** del panel elegido (Panel 1, Panel 2 o panel activo).
 4. Con la protección activada (opción predeterminada), queda **protegida**:
    - la pestaña y el título del panel muestran **🔒**;
    - la barra de estado del panel indica **🔒 UNIDAD PROTEGIDA** y, si aplica, **montada en solo lectura**;
    - el borde del panel se pone rojo.
 5. El aviso explica cómo desactivar la protección.
+
+Con **Lectura y escritura**, la unidad se abre sin protección y montada con la opción `rw`, lista para copiar, borrar o modificar archivos. No la use con evidencia original.
+
+Con la pregunta desactivada, el montaje con `ro` depende de *Montar en solo lectura a nivel sistema* (Preferencias → Unidades externas).
 
 Al **retirar** la unidad, las pestañas que la mostraban regresan a la carpeta personal y su protección se borra. Si abre el programa con unidades ya conectadas, también se protegen.
 
@@ -73,9 +77,9 @@ Una unidad externa se puede **desbloquear para escribir** y **volver a bloquear*
 - **Clic derecho** en la unidad (panel Unidades o menú Unidades): *🔓 Desbloquear: permitir escribir* o *🔒 Bloquear: solo lectura*.
 - Si intenta copiar, mover, borrar o renombrar en una unidad bloqueada, el programa **pregunta si quiere desbloquearla**.
 
-Al desbloquear, el programa quita su protección y, si la unidad estaba montada en solo lectura a nivel sistema, la **vuelve a montar en lectura/escritura** (tarda unos segundos). Al bloquear hace lo contrario: la protege y la vuelve a montar en solo lectura. Las pestañas abiertas en la unidad se conservan. Lo elegido se respeta hasta que la desconecte, y cada cambio queda en la bitácora.
+En cada cambio el programa **desmonta la unidad y la vuelve a montar** con el permiso elegido (tarda unos segundos): al desbloquear, en lectura/escritura y sin protección; al bloquear, en solo lectura y protegida. Las pestañas abiertas en la unidad se conservan. Lo elegido se respeta hasta que la desconecte, y cada cambio queda en la bitácora.
 
-> Si no se puede volver a montar, normalmente es porque hay un archivo de la unidad abierto en otro programa o terminal: ciérrelo e inténtelo de nuevo.
+> Si no se puede volver a montar, normalmente es porque hay un archivo de la unidad abierto en otro programa o terminal: ciérrelo e inténtelo de nuevo. Si el sistema solo permite solo lectura (seguro contra escritura, CD/DVD, errores en la unidad), el programa lo avisa y la deja bloqueada.
 
 ## Cómo desactivar la protección
 
@@ -99,7 +103,7 @@ A la izquierda, arriba de *Favoritos*, el panel **Unidades** muestra siempre lo 
 
 - Se actualiza **solo** al conectar, montar, desmontar o quitar una unidad, aunque el programa ya estuviera abierto. El botón ⟳ lo actualiza a mano.
 - Cada unidad muestra su nombre y, abajo, tipo, tamaño, sistema de archivos y si está **sin montar**, **protegida** o en **solo lectura**.
-- **Clic**: abre la unidad en el panel activo. Si está sin montar, pregunta si quiere montarla en solo lectura.
+- **Clic**: abre la unidad en el panel activo. Si está sin montar, pregunta si quiere abrirla en solo lectura o en lectura y escritura, aunque antes la haya ignorado.
 - **Clic derecho**: abrir en pestaña nueva o en el otro panel, copiar ruta, agregar a favoritos y las mismas acciones del menú Unidades (proteger, extracción forense, copia bit a bit, desmontar, expulsar).
 - Se muestra u oculta con **Ctrl+5** o *Ver → Paneles → Unidades*. Se puede arrastrar a otra orilla como los demás paneles.
 
@@ -110,7 +114,7 @@ En la barra de herramientas, el botón **Unidades** despliega la misma lista com
 Para cada unidad externa conectada:
 
 - **Montada**: Abrir, 🔒 Bloquear / 🔓 Desbloquear, Desmontar, Expulsar (desmontar y apagar).
-- **Sin montar**: Montar en solo lectura.
+- **Sin montar**: Montar en solo lectura o Montar en lectura y escritura.
 - Las unidades cifradas (LUKS, BitLocker) o especiales se indican, pero no se montan desde aquí.
 
 El menú también lista otros puntos de montaje (`/media`, `/mnt`) y la raíz del sistema.

@@ -616,6 +616,9 @@ class DeviceActionDialog(QDialog):
         self.group = QButtonGroup(self)
         opts = [("lectura", _("Solo lectura — explorar la unidad protegida"),
                  _("La unidad se abre en una pestaña con 🔒. No se puede escribir, borrar ni modificar nada en ella.")),
+                ("escritura", _("Lectura y escritura — usar la unidad normalmente"),
+                 _("La unidad se abre sin protección: se puede copiar, borrar y modificar archivos en ella. "
+                 "No la use con evidencia original, porque cambia fechas y contenido.")),
                 ("extraccion", _("Extracción forense — copiar los archivos con hash"),
                  _("Adquisición lógica: copia los archivos y carpetas visibles con sus fechas, calcula el hash de "
                  "cada archivo, verifica la copia y genera manifiesto, acta y bitácora.")),
@@ -655,12 +658,20 @@ class DeviceActionDialog(QDialog):
         lay.addLayout(row)
         self.never = QCheckBox(_("No volver a preguntar: abrir siempre en solo lectura (se cambia en Preferencias → Unidades externas)"))
         lay.addWidget(self.never)
+        self.group.buttonToggled.connect(self._mode_changed)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         bb.button(QDialogButtonBox.Ok).setText(_("Continuar"))
         bb.button(QDialogButtonBox.Cancel).setText(_("Ignorar la unidad"))
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
+
+    def _mode_changed(self):
+        # «No volver a preguntar» abre siempre en solo lectura: no aplica a lectura y escritura
+        rw = self.choice() == "escritura"
+        if rw:
+            self.never.setChecked(False)
+        self.never.setEnabled(not rw)
 
     def _browse(self):
         d = QFileDialog.getExistingDirectory(self, _("Carpeta de bitácoras"), self.log_dir.text())

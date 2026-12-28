@@ -59,6 +59,11 @@
   </replaces>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.13.1" date="2026-12-28">
+      <description>
+        <p>Opción de lectura y escritura al conectar una unidad. Bloquear y desbloquear siempre desmonta y vuelve a montar la unidad.</p>
+      </description>
+    </release>
     <release version="1.13" date="2026-12-23">
       <description><p>Intercambio con HexaForensic y BioClave: crea y abre paquetes .hfx con los archivos elegidos, su SHA-256 y los datos del caso.</p></description>
     </release>

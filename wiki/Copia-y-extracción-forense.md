@@ -16,10 +16,11 @@
 
 Cuando conecta una memoria USB, un disco externo, un CD/DVD o una tarjeta, el programa muestra el diálogo **«Unidad conectada»** con el tipo, el nombre, el modelo, el dispositivo, el sistema de archivos y el tamaño, y pregunta:
 
-1. **Solo lectura — explorar la unidad protegida.** La unidad se abre en una pestaña con 🔒. Si no estaba montada, el programa la monta en solo lectura.
-2. **Extracción forense — copiar los archivos con hash.** Abre la unidad protegida (montándola en solo lectura si no estaba montada) y abre el diálogo de extracción.
-3. **Copia forense — imagen bit a bit del dispositivo completo.** Abre el diálogo de copia forense, sin abrir la unidad en un panel.
-4. **Copia de entrega — copiar archivos A esta unidad con cadena de custodia.** Usa la unidad recién conectada como **destino** para entregar evidencia. Vea [Copia de entrega con cadena de custodia](#copia-de-entrega-con-cadena-de-custodia).
+1. **Solo lectura — explorar la unidad protegida.** La unidad se abre en una pestaña con 🔒 y montada en solo lectura; si Ubuntu ya la había montado para escribir, la desmonta y la vuelve a montar.
+2. **Lectura y escritura — usar la unidad normalmente.** La unidad se abre sin protección para copiar, borrar o modificar archivos. No la use con evidencia original.
+3. **Extracción forense — copiar los archivos con hash.** Abre la unidad protegida (montándola en solo lectura si no estaba montada) y abre el diálogo de extracción.
+4. **Copia forense — imagen bit a bit del dispositivo completo.** Abre el diálogo de copia forense, sin abrir la unidad en un panel.
+5. **Copia de entrega — copiar archivos A esta unidad con cadena de custodia.** Usa la unidad recién conectada como **destino** para entregar evidencia. Vea [Copia de entrega con cadena de custodia](#copia-de-entrega-con-cadena-de-custodia).
 
 La explicación de cada opción aparece al dejar el mouse encima unos segundos o al presionar el botón azul **ⓘ** junto a ella.
 
@@ -27,7 +28,7 @@ Opciones del mismo diálogo:
 
 - **Registrar bitácora (log) de esta operación**, con la carpeta donde se guarda. Vea [Bitácoras](#bitácoras-logs).
 - **No volver a preguntar**: las próximas unidades se abren directamente en solo lectura. Se vuelve a activar en *Preferencias → Unidades externas → Preguntar qué hacer al conectar una unidad*. En la misma sección se elige en qué panel se abre (Panel 1 de forma predeterminada).
-- **Ignorar la unidad**: no la monta ni la abre.
+- **Ignorar la unidad**: no la monta ni la abre. Para abrirla después, haga clic en ella en el panel *Unidades*.
 
 Si una unidad tiene varias particiones, el programa pregunta **una sola vez** por el dispositivo.
 
@@ -40,7 +41,7 @@ Las dos operaciones también se abren desde el menú:
 
 ![Copia de entrega](https://raw.githubusercontent.com/hfuentese/hf-file-explorer/main/docs/img/copia_entrega.png)
 
-Sirve para **entregar evidencia en una memoria USB** (por ejemplo, al juzgado o a una de las partes) con su cadena de custodia. Se abre al elegir la opción 4 al conectar la memoria, con *Herramientas forenses → Copia de entrega a USB con cadena de custodia…* (Ctrl+Shift+U) o con clic derecho en la unidad → *Copia de entrega A esta unidad*.
+Sirve para **entregar evidencia en una memoria USB** (por ejemplo, al juzgado o a una de las partes) con su cadena de custodia. Se abre al elegir la opción 5 al conectar la memoria, con *Herramientas forenses → Copia de entrega a USB con cadena de custodia…* (Ctrl+Shift+U) o con clic derecho en la unidad → *Copia de entrega A esta unidad*.
 
 1. **Origen**: de forma predeterminada, lo seleccionado en el panel activo (o su carpeta). Puede agregar o quitar archivos y carpetas.
 2. **Preparación de la unidad**: si la memoria **no está vacía**, se formatea antes de copiar. Con **Borrar de forma segura** (activado de forma predeterminada) se sobrescribe **todo el dispositivo** (también el espacio libre y lo borrado) en 1, 2 o 3 pasadas (2 de forma predeterminada: aleatorio y ceros), se crea una tabla de particiones nueva y se formatea en **exFAT** (recomendado: admite archivos de más de 4 GB) o **FAT32**. Sin esa casilla se hace un **formato rápido** (más rápido, pero lo anterior podría recuperarse con herramientas forenses). Pide la contraseña de administrador. Solo se permiten unidades USB o extraíbles, nunca el disco del sistema.
